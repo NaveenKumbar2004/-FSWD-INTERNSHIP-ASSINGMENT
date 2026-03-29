@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Signup Form - React App</title>
+    
+    <!-- React and ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel for JSX transformation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .signup-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+            overflow: hidden;
+        }
+        
+        .form-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        
+        .form-header h1 {
+            font-size: 2em;
+            margin: 0 0 10px 0;
+        }
+        
+        .form-header p {
+            font-size: 1em;
+            opacity: 0.9;
+            margin: 0;
+        }
+        
+        .form-body {
+            padding: 40px 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .form-label .required {
+            color: #ff4757;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .form-input.error {
+            border-color: #ff4757;
+            box-shadow: 0 0 0 3px rgba(255, 71, 87, 0.1);
+        }
+        
+        .form-input.success {
+            border-color: #2ed573;
+            box-shadow: 0 0 0 3px rgba(46, 213, 115, 0.1);
+        }
+        
+        .validation-message {
+            margin-top: 8px;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .validation-message.error {
+            color: #ff4757;
+        }
+        
+        .validation-message.success {
+            color: #2ed573;
+        }
+        
+        .validation-message.warning {
+            color: #ffa502;
+        }
+        
+        .password-strength {
+            margin-top: 10px;
+        }
+        
+        .strength-bar {
+            height: 6px;
+            background: #f0f0f0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        
+        .strength-fill {
+            height: 100%;
+            transition: all 0.3s ease;
+            border-radius: 3px;
+        }
+        
+        .strength-fill.weak {
+            width: 33%;
+            background: #ff4757;
+        }
+        
+        .strength-fill.medium {
+            width: 66%;
+            background: #ffa502;
+        }
+        
+        .strength-fill.strong {
+            width: 100%;
+            background: #2ed573;
+        }
+        
+        .strength-text {
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+        
+        .strength-text.weak {
+            color: #ff4757;
+        }
+        
+        .strength-text.medium {
+            color: #ffa502;
+        }
+        
+        .strength-text.strong {
+            color: #2ed573;
+        }
+        
+        .requirements {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .requirements h4 {
+            margin: 0 0 10px 0;
+            color: #333;
+            font-size: 0.9em;
+        }
+        
+        .requirement-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+            font-size: 0.85em;
+            color: #666;
+        }
+        
+        .requirement-item.met {
+            color: #2ed573;
+        }
+        
+        .requirement-item.not-met {
+            color: #999;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .checkbox-input {
+            margin-top: 3px;
+        }
+        
+        .checkbox-label {
+            font-size: 0.9em;
+            color: #666;
+            line-height: 1.5;
+        }
+        
+        .checkbox-label a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .checkbox-label a:hover {
+            text-decoration: underline;
+        }
+        
+        .submit-button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .submit-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .submit-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .form-footer {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .form-footer p {
+            color: #666;
+            font-size: 0.9em;
+            margin: 0;
+        }
+        
+        .form-footer a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .form-footer a:hover {
+            text-decoration: underline;
+        }
+        
+        .input-icon {
+            position: relative;
+        }
+        
+        .input-icon .icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2em;
+        }
+        
+        .input-icon.success .icon {
+            color: #2ed573;
+        }
+        
+        .input-icon.error .icon {
+            color: #ff4757;
+        }
+        
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 1.2em;
+            padding: 0;
+        }
+        
+        .password-toggle:hover {
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function SignupForm() {
+            // Form state
+            const [formData, setFormData] = useState({
+                firstName: '',
+                lastName: '',
+                email: '',
+                password: '',
+                confirmPassword: '',
+                agreeToTerms: false
+            });
+
+            // Validation state
+            const [errors, setErrors] = useState({});
+            const [touched, setTouched] = useState({});
+            const [isSubmitting, setIsSubmitting] = useState(false);
+            const [submitSuccess, setSubmitSuccess] = useState(false);
+            const [submitError, setSubmitError] = useState('');
+
+            // Password strength state
+            const [passwordStrength, setPasswordStrength] = useState('');
+            const [passwordRequirements, setPasswordRequirements] = useState({
+                length: false,
+                uppercase: false,
+                lowercase: false,
+                number: false,
+                special: false
+            });
+
+            // Email validation regex
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            // Password requirements regex
+            const requirements = {
+                length: formData.password.length >= 8,
+                uppercase: /[A-Z]/.test(formData.password),
+                lowercase: /[a-z]/.test(formData.password),
+                number: /\d/.test(formData.password),
+                special: /[!@#$%^&*(),.?":{}|<>]/.test(formData.password)
+            };
+
+            // Update password requirements when password changes
+            useEffect(() => {
+                setPasswordRequirements(requirements);
+            }, [formData.password]);
+
+            // Calculate password strength
+            useEffect(() => {
+                const metRequirements = Object.values(requirements).filter(Boolean).length;
+                
+                if (formData.password.length === 0) {
+                    setPasswordStrength('');
+                } else if (metRequirements <= 2) {
+                    setPasswordStrength('weak');
+                } else if (metRequirements <= 4) {
+                    setPasswordStrength('medium');
+                } else {
+                    setPasswordStrength('strong');
+                }
+            }, [formData.password, requirements]);
+
+            // Validate individual field
+            const validateField = (name, value) => {
+                const newErrors = { ...errors };
+
+                switch (name) {
+                    case 'firstName':
+                        if (!value.trim()) {
+                            newErrors.firstName = 'First name is required';
+                        } else if (value.trim().length < 2) {
+                            newErrors.firstName = 'First name must be at least 2 characters';
+                        } else {
+                            delete newErrors.firstName;
+                        }
+                        break;
+
+                    case 'lastName':
+                        if (!value.trim()) {
+                            newErrors.lastName = 'Last name is required';
+                        } else if (value.trim().length < 2) {
+                            newErrors.lastName = 'Last name must be at least 2 characters';
+                        } else {
+                            delete newErrors.lastName;
+                        }
+                        break;
+
+                    case 'email':
+                        if (!value.trim()) {
+                            newErrors.email = 'Email is required';
+                        } else if (!emailRegex.test(value)) {
+                            newErrors.email = 'Please enter a valid email address';
+                        } else {
+                            delete newErrors.email;
+                        }
+                        break;
+
+                    case 'password':
+                        if (!value) {
+                            newErrors.password = 'Password is required';
+                        } else if (value.length < 8) {
+                            newErrors.password = 'Password must be at least 8 characters';
+                        } else {
+                            delete newErrors.password;
+                        }
+                        break;
+
+                    case 'confirmPassword':
+                        if (!value) {
+                            newErrors.confirmPassword = 'Please confirm your password';
+                        } else if (value !== formData.password) {
+                            newErrors.confirmPassword = 'Passwords do not match';
+                        } else {
+                            delete newErrors.confirmPassword;
+                        }
+                        break;
+
+                    case 'agreeToTerms':
+                        if (!value) {
+                            newErrors.agreeToTerms = 'You must agree to the terms and conditions';
+                        } else {
+                            delete newErrors.agreeToTerms;
+                        }
+                        break;
+
+                    default:
+                        break;
+                }
+
+                setErrors(newErrors);
+            };
+
+            // Handle input change
+            const handleChange = (e) => {
+                const { name, value, type, checked } = e.target;
+                const newValue = type === 'checkbox' ? checked : value;
+
+                setFormData(prev => ({
+                    ...prev,
+                    [name]: newValue
+                }));
+
+                // Validate field if it has been touched
+                if (touched[name]) {
+                    validateField(name, newValue);
+                }
+            };
+
+            // Handle input blur
+            const handleBlur = (e) => {
+                const { name } = e.target;
+                setTouched(prev => ({ ...prev, [name]: true }));
+                validateField(name, e.target.value);
+            };
+
+            // Validate entire form
+            const validateForm = () => {
+                const newErrors = {};
+                let isValid = true;
+
+                // Validate all fields
+                Object.keys(formData).forEach(key => {
+                    if (key !== 'agreeToTerms' || key === 'agreeToTerms') {
+                        validateField(key, formData[key]);
+                    }
+                });
+
+                // Check if there are any errors
+                if (Object.keys(errors).length > 0) {
+                    isValid = false;
+                }
+
+                return isValid;
+            };
+
+            // Handle form submission
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+
+                // Mark all fields as touched
+                const allTouched = {};
+                Object.keys(formData).forEach(key => {
+                    allTouched[key] = true;
+                });
+                setTouched(allTouched);
+
+                // Validate form
+                if (!validateForm()) {
+                    setSubmitError('Please fix the errors before submitting');
+                    return;
+                }
+
+                setIsSubmitting(true);
+                setSubmitError('');
+
+                try {
+                    // Simulate API call
+                    await new Promise(resolve => setTimeout(resolve, 2000));
+
+                    // Success
+                    setSubmitSuccess(true);
+                    console.log('Form submitted:', formData);
+                } catch (error) {
+                    setSubmitError('Something went wrong. Please try again.');
+                } finally {
+                    setIsSubmitting(false);
+                }
+            };
+
+            // Check if field has error
+            const hasError = (fieldName) => touched[fieldName] && errors[fieldName];
+
+            // Check if field is valid
+            const isValid = (fieldName) => touched[fieldName] && !errors[fieldName] && formData[fieldName];
+
+            // Get input class name
+            const getInputClassName = (fieldName) => {
+                let className = 'form-input';
+                if (hasError(fieldName)) className += ' error';
+                else if (isValid(fieldName)) className += ' success';
+                return className;
+            };
+
+            // Reset form
+            const resetForm = () => {
+                setFormData({
+                    firstName: '',
+                    lastName: '',
+                    email: '',
+                    password: '',
+                    confirmPassword: '',
+                    agreeToTerms: false
+                });
+                setErrors({});
+                setTouched({});
+                setSubmitSuccess(false);
+                setSubmitError('');
+            };
+
+            if (submitSuccess) {
+                return (
+                    <div className="signup-container">
+                        <div className="form-header">
+                            <h1>🎉 Registration Successful!</h1>
+                            <p>Welcome aboard! Your account has been created.</p>
+                        </div>
+                        <div className="form-body">
+                            <div className="success-message">
+                                <strong>Thank you for signing up!</strong><br />
+                                We've sent a confirmation email to {formData.email}.<br />
+                                Please check your inbox and click the confirmation link.
+                            </div>
+                            <button 
+                                className="submit-button"
+                                onClick={resetForm}
+                            >
+                                Register Another Account
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="signup-container">
+                    <div className="form-header">
+                        <h1>Create Account</h1>
+                        <p>Join us today and get started!</p>
+                    </div>
+
+                    <div className="form-body">
+                        {submitError && (
+                            <div className="error-message">
+                                {submitError}
+                            </div>
+                        )}
+
+                        <form onSubmit={handleSubmit}>
+                            {/* First Name */}
+                            <div className="form-group">
+                                <label className="form-label">
+                                    First Name <span className="required">*</span>
+                                </label>
+                                <div className="input-icon">
+                                    <input
+                                        type="text"
+                                        name="firstName"
+                                        className={getInputClassName('firstName')}
+                                        placeholder="Enter your first name"
+                                        value={formData.firstName}
+                                        onChange={handleChange}
+                                        onBlur={handleBlur}
+                                    />
+                                    {isValid('firstName') && <span className="icon">✓</span>}
+                                    {hasError('firstName') && <span className="icon">✗</span>}
+                                </div>
+                                {hasError('firstName') && (
+                                    <div className="validation-message error">
+                                        ⚠️ {errors.firstName}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Last Name */}
+                            <div className="form-group">
+                                <label className="form-label">
+                                    Last Name <span className="required">*</span>
+                                </label>
+                                <div className="input-icon">
+                                    <input
+                                        type="text"
+                                        name="lastName"
+                                        className={getInputClassName('lastName')}
+                                        placeholder="Enter your last name"
+                                        value={formData.lastName}
+                                        onChange={handleChange}
+                                        onBlur={handleBlur}
+                                    />
+                                    {isValid('lastName') && <span className="icon">✓</span>}
+                                    {hasError('lastName') && <span className="icon">✗</span>}
+                                </div>
+                                {hasError('lastName') && (
+                                    <div className="validation-message error">
+                                        ⚠️ {errors.lastName}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Email */}
+                            <div className="form-group">
+                                <label className="form-label">
+                                    Email Address <span className="required">*</span>
+                                </label>
+                                <div className="input-icon">
+                                    <input
+                                        type="email"
+                                        name="email"
+                                        className={getInputClassName('email')}
+                                        placeholder="Enter your email address"
+                                        value={formData.email}
+                                        onChange={handleChange}
+                                        onBlur={handleBlur}
+                                    />
+                                    {isValid('email') && <span className="icon">✓</span>}
+                                    {hasError('email') && <span className="icon">✗</span>}
+                                </div>
+                                {hasError('email') && (
+                                    <div className="validation-message error">
+                                        ⚠️ {errors.email}
+                                    </div>
+                                )}
+                                {isValid('email') && (
+                                    <div className="validation-message success">
+                                        ✓ Valid email address
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Password */}
+                            <div className="form-group">
+                                <label className="form-label">
+                                    Password <span className="required">*</span>
+                                </label>
+                                <div className="input-icon">
+                                    <input
+                                        type="password"
+                                        name="password"
+                                        className={getInputClassName('password')}
+                                        placeholder="Enter your password"
+                                        value={formData.password}
+                                        onChange={handleChange}
+                                        onBlur={handleBlur}
+                                    />
+                                    {isValid('password') && <span className="icon">✓</span>}
+                                    {hasError('password') && <span className="icon">✗</span>}
+                                </div>
+                                {hasError('password') && (
+                                    <div className="validation-message error">
+                                        ⚠️ {errors.password}
+                                    </div>
+                                )}
+
+                                {/* Password Strength Indicator */}
+                                {formData.password && (
+                                    <div className="password-strength">
+                                        <div className="strength-bar">
+                                            <div className={`strength-fill ${passwordStrength}`}></div>
+                                        </div>
+                                        <div className={`strength-text ${passwordStrength}`}>
+                                            Password Strength: {passwordStrength.charAt(0).toUpperCase() + passwordStrength.slice(1)}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Password Requirements */}
+                                {formData.password && (
+                                    <div className="requirements">
+                                        <h4>Password must contain:</h4>
+                                        <div className={`requirement-item ${requirements.length ? 'met' : 'not-met'}`}>
+                                            {requirements.length ? '✓' : '○'} At least 8 characters
+                                        </div>
+                                        <div className={`requirement-item ${requirements.uppercase ? 'met' : 'not-met'}`}>
+                                            {requirements.uppercase ? '✓' : '○'} At least 1 uppercase letter
+                                        </div>
+                                        <div className={`requirement-item ${requirements.lowercase ? 'met' : 'not-met'}`}>
+                                            {requirements.lowercase ? '✓' : '○'} At least 1 lowercase letter
+                                        </div>
+                                        <div className={`requirement-item ${requirements.number ? 'met' : 'not-met'}`}>
+                                            {requirements.number ? '✓' : '○'} At least 1 number
+                                        </div>
+                                        <div className={`requirement-item ${requirements.special ? 'met' : 'not-met'}`}>
+                                            {requirements.special ? '✓' : '○'} At least 1 special character
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Confirm Password */}
+                            <div className="form-group">
+                                <label className="form-label">
+                                    Confirm Password <span className="required">*</span>
+                                </label>
+                                <div className="input-icon">
+                                    <input
+                                        type="password"
+                                        name="confirmPassword"
+                                        className={getInputClassName('confirmPassword')}
+                                        placeholder="Confirm your password"
+                                        value={formData.confirmPassword}
+                                        onChange={handleChange}
+                                        onBlur={handleBlur}
+                                    />
+                                    {isValid('confirmPassword') && <span className="icon">✓</span>}
+                                    {hasError('confirmPassword') && <span className="icon">✗</span>}
+                                </div>
+                                {hasError('confirmPassword') && (
+                                    <div className="validation-message error">
+                                        ⚠️ {errors.confirmPassword}
+                                    </div>
+                                )}
+                                {isValid('confirmPassword') && (
+                                    <div className="validation-message success">
+                                        ✓ Passwords match
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Terms and Conditions */}
+                            <div className="checkbox-group">
+                                <input
+                                    type="checkbox"
+                                    id="agreeToTerms"
+                                    name="agreeToTerms"
+                                    className="checkbox-input"
+                                    checked={formData.agreeToTerms}
+                                    onChange={handleChange}
+                                    onBlur={handleBlur}
+                                />
+                                <label htmlFor="agreeToTerms" className="checkbox-label">
+                                    I agree to the <a href="#">Terms and Conditions</a> and <a href="#">Privacy Policy</a>. 
+                                    I understand that my data will be processed in accordance with these policies.
+                                </label>
+                            </div>
+                            {hasError('agreeToTerms') && (
+                                <div className="validation-message error">
+                                    ⚠️ {errors.agreeToTerms}
+                                </div>
+                            )}
+
+                            {/* Submit Button */}
+                            <button
+                                type="submit"
+                                className="submit-button"
+                                disabled={isSubmitting}
+                            >
+                                {isSubmitting ? 'Creating Account...' : 'Create Account'}
+                            </button>
+                        </form>
+                    </div>
+
+                    <div className="form-footer">
+                        <p>
+                            Already have an account? <a href="#">Sign In</a>
+                        </p>
+                    </div>
+                </div>
+            );
+        }
+
+        // Render the app
+        ReactDOM.render(<SignupForm />, document.getElementById('root'));
+    </script>
+</body>
+</html>

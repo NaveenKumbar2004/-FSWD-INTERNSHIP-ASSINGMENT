@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Component Hunt - Website Analysis</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            color: #666;
+            margin: 0;
+        }
+        
+        .section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .section h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .website-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .website-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .website-card:hover {
+            border-color: #667eea;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);
+        }
+        
+        .website-card.active {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .website-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+        
+        .website-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .website-description {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .component-diagram {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+        
+        .component-tree {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .component-node {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 15px;
+            margin-left: 20px;
+            position: relative;
+        }
+        
+        .component-node.root {
+            margin-left: 0;
+            background: #667eea;
+            color: white;
+        }
+        
+        .component-node::before {
+            content: '';
+            position: absolute;
+            left: -20px;
+            top: 50%;
+            width: 20px;
+            height: 2px;
+            background: #667eea;
+        }
+        
+        .component-node.root::before {
+            display: none;
+        }
+        
+        .component-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .component-description {
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .component-node.root .component-description {
+            color: rgba(255,255,255,0.9);
+        }
+        
+        .component-children {
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+        
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .analysis-card {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .analysis-card h3 {
+            color: #667eea;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+        
+        .analysis-card ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        
+        .analysis-card li {
+            margin-bottom: 5px;
+        }
+        
+        .methodology {
+            background: #e3f2fd;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+        
+        .methodology h3 {
+            color: #1976d2;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+        
+        .step {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #1976d2;
+        }
+        
+        .step h4 {
+            color: #1976d2;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+        
+        .highlight {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .highlight h3 {
+            color: #856404;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+        
+        .component-example {
+            background: #f0f4ff;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+        
+        .component-example h3 {
+            color: #667eea;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+        
+        .example-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .example-item {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .example-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .example-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .example-desc {
+            font-size: 0.8em;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🔍 Component Hunt</h1>
+            <p>Break down popular websites into reusable components</p>
+        </div>
+
+        <!-- Introduction -->
+        <div class="section">
+            <h2>What is Component-Based Design?</h2>
+            <p>
+                Component-based design is an approach where we break down user interfaces into 
+                smaller, reusable, and independent pieces called components. Each component 
+                manages its own state and can be combined to create complex user interfaces.
+            </p>
+            
+            <div class="highlight">
+                <h3>💡 Why Components Matter:</h3>
+                <ul>
+                    <li><strong>Reusability:</strong> Use the same component in multiple places</li>
+                    <li><strong>Maintainability:</strong> Easier to update and fix bugs</li>
+                    <li><strong>Collaboration:</strong> Teams can work on different components simultaneously</li>
+                    <li><strong>Testing:</strong> Individual components can be tested in isolation</li>
+                    <li><strong>Scalability:</strong> Applications can grow without becoming unmanageable</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Popular Websites Analysis -->
+        <div class="section">
+            <h2>Popular Websites Component Analysis</h2>
+            <p>Click on any website below to see its component breakdown:</p>
+            
+            <div class="website-grid">
+                <div class="website-card" onclick="showAnalysis('amazon')">
+                    <div class="website-icon">🛒</div>
+                    <div class="website-name">Amazon</div>
+                    <div class="website-description">E-commerce platform with complex product listings</div>
+                </div>
+                
+                <div class="website-card" onclick="showAnalysis('facebook')">
+                    <div class="website-icon">📘</div>
+                    <div class="website-name">Facebook</div>
+                    <div class="website-description">Social media with feeds and interactions</div>
+                </div>
+                
+                <div class="website-card" onclick="showAnalysis('netflix')">
+                    <div class="website-icon">🎬</div>
+                    <div class="website-name">Netflix</div>
+                    <div class="website-description">Streaming service with content discovery</div>
+                </div>
+                
+                <div class="website-card" onclick="showAnalysis('twitter')">
+                    <div class="website-icon">🐦</div>
+                    <div class="website-name">Twitter</div>
+                    <div class="website-description">Microblogging platform with real-time updates</div>
+                </div>
+                
+                <div class="website-card" onclick="showAnalysis('spotify')">
+                    <div class="website-icon">🎵</div>
+                    <div class="website-name">Spotify</div>
+                    <div class="website-description">Music streaming with playlists and recommendations</div>
+                </div>
+                
+                <div class="website-card" onclick="showAnalysis('youtube')">
+                    <div class="website-icon">📺</div>
+                    <div class="website-name">YouTube</div>
+                    <div class="website-description">Video sharing platform with recommendations</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analysis Results -->
+        <div class="section" id="analysisResult" style="display: none;">
+            <h2 id="analysisTitle">Component Analysis</h2>
+            
+            <div id="analysisContent">
+                <!-- Dynamic content will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Methodology -->
+        <div class="section">
+            <h2>How to Analyze Website Components</h2>
+            
+            <div class="methodology">
+                <h3>🔬 Step-by-Step Analysis Process</h3>
+                
+                <div class="step">
+                    <h4>Step 1: Visual Inspection</h4>
+                    <p>Look at the website and identify repeating patterns, similar layouts, and distinct sections.</p>
+                </div>
+                
+                <div class="step">
+                    <h4>Step 2: Functional Grouping</h4>
+                    <p>Group related elements that work together to provide a specific function.</p>
+                </div>
+                
+                <div class="step">
+                    <h4>Step 3: Hierarchy Mapping</h4>
+                    <p>Create a tree structure showing how components nest within each other.</p>
+                </div>
+                
+                <div class="step">
+                    <h4>Step 4: Reusability Assessment</h4>
+                    <p>Identify components that could be reused across different pages or sections.</p>
+                </div>
+                
+                <div class="step">
+                    <h4>Step 5: Documentation</h5>
+                    <p>Document each component's purpose, props, and relationships.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Common Component Patterns -->
+        <div class="section">
+            <h2>Common Component Patterns</h2>
+            
+            <div class="component-example">
+                <h3>🧩 Typical Web Application Components</h3>
+                
+                <div class="example-grid">
+                    <div class="example-item">
+                        <div class="example-icon">🧭</div>
+                        <div class="example-name">Navigation</div>
+                        <div class="example-desc">Menu, breadcrumbs, tabs</div>
+                    </div>
+                    
+                    <div class="example-item">
+                        <div class="example-icon">📝</div>
+                        <div class="example-name">Forms</div>
+                        <div class="example-desc">Input fields, buttons, validation</div>
+                    </div>
+                    
+                    <div class="example-item">
+                        <div class="example-icon">📋</div>
+                        <div class="example-name">Lists</div>
+                        <div class="example-desc">Product cards, user lists</div>
+                    </div>
+                    
+                    <div class="example-item">
+                        <div class="example-icon">🖼️</div>
+                        <div class="example-name">Media</div>
+                        <div class="example-desc">Images, videos, galleries</div>
+                    </div>
+                    
+                    <div class="example-item">
+                        <div class="example-icon">📊</div>
+                        <div class="example-name">Data Display</div>
+                        <div class="example-desc">Charts, tables, statistics</div>
+                    </div>
+                    
+                    <div class="example-item">
+                        <div class="example-icon">💬</div>
+                        <div class="example-name">Communication</div>
+                        <div class="example-desc">Comments, chat, notifications</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assignment Guidelines -->
+        <div class="section">
+            <h2>📋 Your Assignment</h2>
+            
+            <div class="analysis-grid">
+                <div class="analysis-card">
+                    <h3>Choose a Website</h3>
+                    <ul>
+                        <li>Select any popular website</li>
+                        <li>Or use your own project</li>
+                        <li>Take screenshots</li>
+                        <li>Analyze the structure</li>
+                    </ul>
+                </div>
+                
+                <div class="analysis-card">
+                    <h3>Identify Components</h3>
+                    <ul>
+                        <li>List all UI components</li>
+                        <li>Note their functions</li>
+                        <li>Mark reusable ones</li>
+                        <li>Document relationships</li>
+                    </ul>
+                </div>
+                
+                <div class="analysis-card">
+                    <h3>Create Diagram</h3>
+                    <ul>
+                        <li>Draw component tree</li>
+                        <li>Show hierarchy</li>
+                        <li>Label components</li>
+                        <li>Include descriptions</li>
+                    </ul>
+                </div>
+                
+                <div class="analysis-card">
+                    <h3>Write Analysis</h3>
+                    <ul>
+                        <li>Explain each component</li>
+                        <li>Describe reusability</li>
+                        <li>Note dependencies</li>
+                        <li>Suggest improvements</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Website component analyses
+        const analyses = {
+            amazon: {
+                name: "Amazon",
+                components: {
+                    root: "App",
+                    children: [
+                        {
+                            name: "Header",
+                            description: "Top navigation with logo, search, and account menu",
+                            children: [
+                                { name: "Logo", description: "Amazon logo that links to home" },
+                                { name: "SearchBar", description: "Product search with autocomplete" },
+                                { name: "AccountMenu", description: "User account and orders dropdown" },
+                                { name: "Cart", description: "Shopping cart with item count" }
+                            ]
+                        },
+                        {
+                            name: "NavigationMenu",
+                            description: "Category navigation and department links",
+                            children: [
+                                { name: "CategoryLinks", description: "Product category navigation" },
+                                { name: "DepartmentMenu", description: "Department dropdown menu" }
+                            ]
+                        },
+                        {
+                            name: "ProductGrid",
+                            description: "Grid of product cards",
+                            children: [
+                                { name: "ProductCard", description: "Individual product display", children: [
+                                    { name: "ProductImage", description: "Product photo gallery" },
+                                    { name: "ProductInfo", description: "Title, price, rating" },
+                                    { name: "ProductActions", description: "Add to cart, wishlist buttons" }
+                                ]}
+                            ]
+                        },
+                        {
+                            name: "Footer",
+                            description: "Site footer with links and information",
+                            children: [
+                                { name: "FooterLinks", description: "Site navigation links" },
+                                { name: "SocialLinks", description: "Social media links" },
+                                { name: "Copyright", description: "Copyright information" }
+                            ]
+                        }
+                    ]
+                }
+            },
+            
+            facebook: {
+                name: "Facebook",
+                components: {
+                    root: "App",
+                    children: [
+                        {
+                            name: "Header",
+                            description: "Top navigation bar",
+                            children: [
+                                { name: "Logo", description: "Facebook logo" },
+                                { name: "SearchBar", description: "People and content search" },
+                                { name: "UserMenu", description: "User profile and settings" }
+                            ]
+                        },
+                        {
+                            name: "Sidebar",
+                            description: "Left navigation sidebar",
+                            children: [
+                                { name: "UserProfile", description: "User profile card" },
+                                { name: "NavigationLinks", description: "Main navigation shortcuts" },
+                                { name: "PagesSection", description: "User pages and groups" }
+                            ]
+                        },
+                        {
+                            name: "NewsFeed",
+                            description: "Main content feed",
+                            children: [
+                                { name: "StorySection", description: "User stories at top" },
+                                { name: "CreatePost", description: "Post creation composer" },
+                                { name: "Post", description: "Individual post component", children: [
+                                    { name: "PostHeader", description: "Author info and timestamp" },
+                                    { name: "PostContent", description: "Text, images, videos" },
+                                    { name: "PostActions", description: "Like, comment, share buttons" },
+                                    { name: "CommentSection", description: "Comments and replies" }
+                                ]}
+                            ]
+                        },
+                        {
+                            name: "RightSidebar",
+                            description: "Right sidebar with suggestions",
+                            children: [
+                                { name: "SuggestedFriends", description: "Friend suggestions" },
+                                { name: "SponsoredContent", description: "Advertisements" },
+                                { name: "TrendingTopics", description: "Trending hashtags and topics" }
+                            ]
+                        }
+                    ]
+                }
+            },
+            
+            netflix: {
+                name: "Netflix",
+                components: {
+                    root: "App",
+                    children: [
+                        {
+                            name: "Header",
+                            description: "Main navigation header",
+                            children: [
+                                { name: "Logo", description: "Netflix logo" },
+                                { name: "NavigationMenu", description: "Browse, My List, etc." },
+                                { name: "SearchBar", description: "Content search" },
+                                { name: "UserMenu", description: "Profile and settings" }
+                            ]
+                        },
+                        {
+                            name: "HeroSection",
+                            description: "Featured content banner",
+                            children: [
+                                { name: "HeroBackground", description: "Background video/image" },
+                                { name: "HeroContent", description: "Title and description" },
+                                { name: "PlayButton", description: "Play and more info buttons" }
+                            ]
+                        },
+                        {
+                            name: "ContentRow",
+                            description: "Horizontal scrolling content row",
+                            children: [
+                                { name: "RowTitle", description: "Category title" },
+                                { name: "ContentCarousel", description: "Scrollable content list" },
+                                { name: "ContentCard", description: "Individual content preview", children: [
+                                    { name: "Thumbnail", description: "Content thumbnail" },
+                                    { name: "ContentInfo", description: "Title and metadata" }
+                                ]}
+                            ]
+                        },
+                        {
+                            name: "Footer",
+                            description: "Site footer",
+                            children: [
+                                { name: "FooterLinks", description: "Company and legal links" },
+                                { name: "SocialLinks", description: "Social media links" },
+                                { name: "LanguageSelector", description: "Language selection" }
+                            ]
+                        }
+                    ]
+                }
+            },
+            
+            twitter: {
+                name: "Twitter",
+                components: {
+                    root: "App",
+                    children: [
+                        {
+                            name: "Sidebar",
+                            description: "Left navigation sidebar",
+                            children: [
+                                { name: "Logo", description: "Twitter logo" },
+                                { name: "NavigationItems", description: "Home, Explore, Notifications links" },
+                                { name: "TweetButton", description: "Compose new tweet button" },
+                                { name: "UserProfile", description: "User profile card" }
+                            ]
+                        },
+                        {
+                            name: "MainFeed",
+                            description: "Main content area",
+                            children: [
+                                { name: "FeedHeader", description: "Feed title and options" },
+                                { name: "TweetComposer", description: "Tweet creation form" },
+                                { name: "Tweet", description: "Individual tweet", children: [
+                                    { name: "TweetHeader", description: "Author info and timestamp" },
+                                    { name: "TweetContent", description: "Tweet text and media" },
+                                    { name: "TweetActions", description: "Like, retweet, comment buttons" },
+                                    { name: "TweetStats", description: "Engagement statistics" }
+                                ]}
+                            ]
+                        },
+                        {
+                            name: "RightSidebar",
+                            description: "Right sidebar",
+                            children: [
+                                { name: "SearchBox", description: "Twitter search" },
+                                { name: "TrendingSection", description: "Trending topics and hashtags" },
+                                { name: "Suggestions", description: "Who to follow suggestions" },
+                                { name: "FooterLinks", description: "Service links" }
+                            ]
+                        }
+                    ]
+                }
+            },
+            
+            spotify: {
+                name: "Spotify",
+                components: {
+                    root: "App",
+                    children: [
+                        {
+                            name: "LeftSidebar",
+                            description: "Main navigation sidebar",
+                            children: [
+                                { name: "Logo", description: "Spotify logo" },
+                                { name: "NavigationLinks", description: "Home, Search, Library" },
+                                { name: "PlaylistList", description: "User playlists" },
+                                { name: "InstallApp", description: "App installation button" }
+                            ]
+                        },
+                        {
+                            name: "MainContent",
+                            description: "Main content area",
+                            children: [
+                                { name: "TopBar", description: "Content navigation" },
+                                { name: "HeroSection", description: "Featured content" },
+                                { name: "ContentGrid", description: "Content cards grid" },
+                                { name: "ContentCard", description: "Album/playlist card", children: [
+                                    { name: "AlbumArt", description: "Cover image" },
+                                    { name: "ContentInfo", description: "Title and artist" },
+                                    { name: "PlayButton", description: "Play button overlay" }
+                                ]}
+                            ]
+                        },
+                        {
+                            name: "RightSidebar",
+                            description: "Currently playing and friend activity",
+                            children: [
+                                { name: "NowPlaying", description: "Current track info", children: [
+                                    { name: "AlbumArt", description: "Current album art" },
+                                    { name: "TrackInfo", description: "Track name and artist" },
+                                    { name: "PlayerControls", description: "Play, skip, volume controls" }
+                                ]},
+                                { name: "FriendActivity", description: "What friends are listening to" }
+                            ]
+                        }
+                    ]
+                }
+            },
+            
+            youtube: {
+                name: "YouTube",
+                components: {
+                    root: "App",
+                    children: [
+                        {
+                            name: "Header",
+                            description: "Top navigation header",
+                            children: [
+                                { name: "MenuButton", description: "Sidebar toggle" },
+                                { name: "Logo", description: "YouTube logo" },
+                                { name: "SearchBar", description: "Video search" },
+                                { name: "UserMenu", description: "User account menu" }
+                            ]
+                        },
+                        {
+                            name: "Sidebar",
+                            description: "Left navigation sidebar",
+                            children: [
+                                { name: "NavigationItems", description: "Home, Shorts, Subscriptions" },
+                                { name: "ChannelSection", description: "User channels" },
+                                { name: "ExploreSection", description: "Explore categories" },
+                                { name: "SettingsSection", description: "Settings and help" }
+                            ]
+                        },
+                        {
+                            name: "MainContent",
+                            description: "Main video feed",
+                            children: [
+                                { name: "CategoryTabs", description: "Content category filters" },
+                                { name: "VideoGrid", description: "Video thumbnails grid" },
+                                { name: "VideoCard", description: "Individual video preview", children: [
+                                    { name: "Thumbnail", description: "Video thumbnail image" },
+                                    { name: "VideoInfo", description: "Title, channel, views, time" },
+                                    { name: "ChannelInfo", description: "Channel name and verification" }
+                                ]}
+                            ]
+                        }
+                    ]
+                }
+            }
+        };
+
+        // Show analysis for selected website
+        function showAnalysis(website) {
+            const analysis = analyses[website];
+            const resultDiv = document.getElementById('analysisResult');
+            const contentDiv = document.getElementById('analysisContent');
+            const titleDiv = document.getElementById('analysisTitle');
+            
+            // Update title
+            titleDiv.textContent = `${analysis.name} Component Analysis`;
+            
+            // Generate component tree HTML
+            function generateComponentTree(components, level = 0) {
+                let html = '<div class="component-tree">';
+                
+                if (level === 0) {
+                    html += `<div class="component-node root">
+                        <div class="component-name">${components.root}</div>
+                        <div class="component-description">Root application component</div>
+                    </div>`;
+                }
+                
+                html += '<div class="component-children">';
+                
+                components.children.forEach(child => {
+                    html += `<div class="component-node">
+                        <div class="component-name">${child.name}</div>
+                        <div class="component-description">${child.description}</div>`;
+                    
+                    if (child.children) {
+                        html += '<div class="component-children">';
+                        child.children.forEach(subChild => {
+                            html += `<div class="component-node">
+                                <div class="component-name">${subChild.name}</div>
+                                <div class="component-description">${subChild.description}</div>`;
+                            
+                            if (subChild.children) {
+                                html += '<div class="component-children">';
+                                subChild.children.forEach(grandChild => {
+                                    html += `<div class="component-node">
+                                        <div class="component-name">${grandChild.name}</div>
+                                        <div class="component-description">${grandChild.description}</div>
+                                    </div>`;
+                                });
+                                html += '</div>';
+                            }
+                            
+                            html += '</div>';
+                        });
+                        html += '</div>';
+                    }
+                    
+                    html += '</div>';
+                });
+                
+                html += '</div></div>';
+                return html;
+            }
+            
+            contentDiv.innerHTML = `
+                <div class="component-diagram">
+                    ${generateComponentTree(analysis.components)}
+                </div>
+                
+                <div class="analysis-grid">
+                    <div class="analysis-card">
+                        <h3>🎯 Key Components</h3>
+                        <ul>
+                            <li><strong>${analysis.components.children[0].name}:</strong> ${analysis.components.children[0].description}</li>
+                            <li><strong>${analysis.components.children[1].name}:</strong> ${analysis.components.children[1].description}</li>
+                            <li><strong>${analysis.components.children[2].name}:</strong> ${analysis.components.children[2].description}</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="analysis-card">
+                        <h3>🔄 Reusable Components</h3>
+                        <ul>
+                            <li>Card components for content display</li>
+                            <li>Button components for actions</li>
+                            <li>Input components for forms</li>
+                            <li>Navigation components for menus</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="analysis-card">
+                        <h3>🏗️ Architecture Patterns</h3>
+                        <ul>
+                            <li>Container/Presentational pattern</li>
+                            <li>Component composition</li>
+                            <li>State management</li>
+                            <li>Props drilling</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="analysis-card">
+                        <h3>💡 Design Insights</h3>
+                        <ul>
+                            <li>Consistent design language</li>
+                            <li>Modular component structure</li>
+                            <li>Clear visual hierarchy</li>
+                            <li>Responsive layout system</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+            
+            // Show the result
+            resultDiv.style.display = 'block';
+            
+            // Scroll to result
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+            
+            // Update active card
+            document.querySelectorAll('.website-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            event.target.closest('.website-card').classList.add('active');
+        }
+    </script>
+</body>
+</html>

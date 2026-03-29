@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Page SPA - Vanilla JavaScript</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navigation Styles */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-link {
+            color: #333;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+        }
+
+        .nav-link.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: #667eea;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Page Styles */
+        .page {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            min-height: 500px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .page-subtitle {
+            font-size: 1.2rem;
+            color: #666;
+        }
+
+        /* Home Page */
+        .hero-section {
+            text-align: center;
+            padding: 3rem 0;
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .hero-description {
+            font-size: 1.3rem;
+            color: #666;
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .feature-card {
+            background: #f8f9fa;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .feature-description {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        /* About Page */
+        .about-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .about-section {
+            margin-bottom: 3rem;
+        }
+
+        .about-section h3 {
+            color: #667eea;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .about-section p {
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .team-member {
+            background: #f8f9fa;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .member-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .member-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .member-role {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        /* Services Page */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .service-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .service-card:hover {
+            border-color: #667eea;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);
+        }
+
+        .service-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .service-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .service-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .service-price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        /* Blog Page */
+        .blog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .blog-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .blog-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .blog-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .blog-content {
+            padding: 2rem;
+        }
+
+        .blog-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .blog-excerpt {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .blog-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .blog-author {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .blog-date {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Contact Page */
+        .contact-form {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .form-button {
+            width: 100%;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .form-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .contact-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .contact-item {
+            text-align: center;
+            padding: 2rem;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .contact-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .contact-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .contact-value {
+            color: #666;
+        }
+
+        /* 404 Page */
+        .error-page {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .error-code {
+            font-size: 8rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .error-message {
+            font-size: 1.5rem;
+            color: #666;
+            margin-bottom: 2rem;
+        }
+
+        .error-button {
+            padding: 1rem 2rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .error-button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        /* Footer */
+        .footer {
+            background: white;
+            padding: 2rem;
+            text-align: center;
+            border-top: 1px solid #e0e0e0;
+            color: #666;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: fixed;
+                top: 70px;
+                left: 0;
+                right: 0;
+                background: white;
+                flex-direction: column;
+                padding: 2rem;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .page-title {
+                font-size: 2rem;
+            }
+
+            .hero-title {
+                font-size: 2rem;
+            }
+
+            .feature-grid,
+            .services-grid,
+            .blog-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <a href="#" class="nav-logo" onclick="showPage('home')">
+                    🚀 MultiPage SPA
+                </a>
+                
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="#" class="nav-link" onclick="showPage('home')">Home</a></li>
+                    <li><a href="#" class="nav-link" onclick="showPage('about')">About</a></li>
+                    <li><a href="#" class="nav-link" onclick="showPage('services')">Services</a></li>
+                    <li><a href="#" class="nav-link" onclick="showPage('blog')">Blog</a></li>
+                    <li><a href="#" class="nav-link" onclick="showPage('contact')">Contact</a></li>
+                </ul>
+                
+                <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                    ☰
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Home Page -->
+            <div id="home-page" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">Welcome to Multi-Page SPA</h1>
+                    <p class="page-subtitle">Experience seamless navigation in a Single Page Application</p>
+                </div>
+
+                <div class="hero-section">
+                    <h2 class="hero-title">🌟 Modern Web Development</h2>
+                    <p class="hero-description">
+                        Built with vanilla JavaScript, this application demonstrates how multiple pages can coexist 
+                        in a single-page application with smooth transitions and professional navigation.
+                    </p>
+                </div>
+
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🚀</div>
+                        <h3 class="feature-title">Fast Navigation</h3>
+                        <p class="feature-description">
+                            Instant page transitions without full reloads. Experience the speed of modern web applications.
+                        </p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">📱</div>
+                        <h3 class="feature-title">Responsive Design</h3>
+                        <p class="feature-description">
+                            Perfectly adapted for all devices. From mobile phones to desktop computers.
+                        </p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">🎨</div>
+                        <h3 class="feature-title">Modern UI/UX</h3>
+                        <p class="feature-description">
+                            Clean, intuitive interface with beautiful animations and smooth interactions.
+                        </p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">⚡</div>
+                        <h3 class="feature-title">No Dependencies</h3>
+                        <p class="feature-description">
+                            Built with pure vanilla JavaScript - no external libraries or frameworks required.
+                        </p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">🔒</div>
+                        <h3 class="feature-title">Secure</h3>
+                        <p class="feature-description">
+                            No external dependencies means no security vulnerabilities from third-party libraries.
+                        </p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">📊</div>
+                        <h3 class="feature-title">Lightweight</h3>
+                        <p class="feature-description">
+                            Fast loading times with minimal code and no external dependencies to download.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- About Page -->
+            <div id="about-page" class="page hidden">
+                <div class="page-header">
+                    <h1 class="page-title">About Us</h1>
+                    <p class="page-subtitle">Learn more about our team and mission</p>
+                </div>
+
+                <div class="about-content">
+                    <div class="about-section">
+                        <h3>Our Mission</h3>
+                        <p>
+                            We are dedicated to creating exceptional web applications that provide outstanding 
+                            user experiences. Our team combines creativity with technical expertise to deliver 
+                            solutions that make a difference.
+                        </p>
+                        <p>
+                            We believe in the power of modern web technologies and continuously explore new 
+                            possibilities to push the boundaries of what's possible on the web.
+                        </p>
+                    </div>
+
+                    <div class="about-section">
+                        <h3>Our Story</h3>
+                        <p>
+                            Founded with a passion for web development, our team has grown from a small group 
+                            of enthusiasts to a collective of skilled professionals. Each project we undertake 
+                            is an opportunity to learn, innovate, and create something meaningful.
+                        </p>
+                        <p>
+                            We specialize in vanilla JavaScript applications, modern CSS techniques, and creating responsive 
+                            designs that work seamlessly across all devices and platforms.
+                        </p>
+                    </div>
+
+                    <div class="about-section">
+                        <h3>Meet Our Team</h3>
+                        <div class="team-grid">
+                            <div class="team-member">
+                                <div class="member-avatar">JD</div>
+                                <h4 class="member-name">John Doe</h4>
+                                <p class="member-role">Lead Developer</p>
+                                <p style="color: #666; font-size: 0.9em;">
+                                    Full-stack developer with expertise in vanilla JavaScript and modern web APIs
+                                </p>
+                            </div>
+                            
+                            <div class="team-member">
+                                <div class="member-avatar">JS</div>
+                                <h4 class="member-name">Jane Smith</h4>
+                                <p class="member-role">UI/UX Designer</p>
+                                <p style="color: #666; font-size: 0.9em;">
+                                    Creating beautiful and intuitive user interfaces
+                                </p>
+                            </div>
+                            
+                            <div class="team-member">
+                                <div class="member-avatar">MB</div>
+                                <h4 class="member-name">Mike Brown</h4>
+                                <p class="member-role">Frontend Developer</p>
+                                <p style="color: #666; font-size: 0.9em;">
+                                    Specializing in vanilla JavaScript and modern CSS frameworks
+                                </p>
+                            </div>
+                            
+                            <div class="team-member">
+                                <div class="member-avatar">EW</div>
+                                <h4 class="member-name">Emily White</h4>
+                                <p class="member-role">Project Manager</p>
+                                <p style="color: #666; font-size: 0.9em;">
+                                    Ensuring projects are delivered on time and exceed expectations
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Services Page -->
+            <div id="services-page" class="page hidden">
+                <div class="page-header">
+                    <h1 class="page-title">Our Services</h1>
+                    <p class="page-subtitle">Professional web development solutions</p>
+                </div>
+
+                <div class="services-grid">
+                    <div class="service-card">
+                        <div class="service-icon">🌐</div>
+                        <h3 class="service-title">Web Development</h3>
+                        <p class="service-description">
+                            Custom web applications built with modern technologies like vanilla JavaScript, CSS3, and HTML5.
+                        </p>
+                        <div class="service-price">Starting at $2,999</div>
+                    </div>
+                    
+                    <div class="service-card">
+                        <div class="service-icon">📱</div>
+                        <h3 class="service-title">Mobile Apps</h3>
+                        <p class="service-description">
+                            Progressive Web Apps that work seamlessly across all devices and platforms.
+                        </p>
+                        <div class="service-price">Starting at $4,999</div>
+                    </div>
+                    
+                    <div class="service-card">
+                        <div class="service-icon">🎨</div>
+                        <h3 class="service-title">UI/UX Design</h3>
+                        <p class="service-description">
+                            Beautiful, user-centered design that enhances user experience and engagement.
+                        </p>
+                        <div class="service-price">Starting at $1,999</div>
+                    </div>
+                    
+                    <div class="service-card">
+                        <div class="service-icon">⚡</div>
+                        <h3 class="service-title">Performance Optimization</h3>
+                        <p class="service-description">
+                            Speed optimization and performance tuning for existing web applications.
+                        </p>
+                        <div class="service-price">Starting at $999</div>
+                    </div>
+                    
+                    <div class="service-card">
+                        <div class="service-icon">🔧</div>
+                        <h3 class="service-title">Maintenance & Support</h3>
+                        <p class="service-description">
+                            Ongoing maintenance, updates, and technical support for your applications.
+                        </p>
+                        <div class="service-price">Starting at $299/month</div>
+                    </div>
+                    
+                    <div class="service-card">
+                        <div class="service-icon">📊</div>
+                        <h3 class="service-title">Consulting</h3>
+                        <p class="service-description">
+                            Technical consulting and architecture design for your web projects.
+                        </p>
+                        <div class="service-price">Starting at $199/hour</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Blog Page -->
+            <div id="blog-page" class="page hidden">
+                <div class="page-header">
+                    <h1 class="page-title">Our Blog</h1>
+                    <p class="page-subtitle">Latest insights and tutorials from our team</p>
+                </div>
+
+                <div class="blog-grid">
+                    <div class="blog-card">
+                        <img src="https://picsum.photos/seed/vanilla-js/400/200.jpg" alt="Vanilla JavaScript" class="blog-image">
+                        <div class="blog-content">
+                            <h3 class="blog-title">Getting Started with Vanilla JavaScript</h3>
+                            <p class="blog-excerpt">Learn how to build modern web applications without frameworks using pure JavaScript.</p>
+                            <div class="blog-meta">
+                                <div class="blog-author">
+                                    <span>👤</span>
+                                    <span>John Doe</span>
+                                </div>
+                                <div class="blog-date">
+                                    <span>📅</span>
+                                    <span>2024-03-15</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="blog-card">
+                        <img src="https://picsum.photos/seed/modern-css/400/200.jpg" alt="Modern CSS" class="blog-image">
+                        <div class="blog-content">
+                            <h3 class="blog-title">Modern CSS Techniques</h3>
+                            <p class="blog-excerpt">Explore the latest CSS features and techniques for creating stunning web designs.</p>
+                            <div class="blog-meta">
+                                <div class="blog-author">
+                                    <span>👤</span>
+                                    <span>Jane Smith</span>
+                                </div>
+                                <div class="blog-date">
+                                    <span>📅</span>
+                                    <span>2024-03-12</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="blog-card">
+                        <img src="https://picsum.photos/seed/html5/400/200.jpg" alt="HTML5" class="blog-image">
+                        <div class="blog-content">
+                            <h3 class="blog-title">HTML5 Best Practices</h3>
+                            <p class="blog-excerpt">Discover the best practices for writing semantic, accessible HTML5 markup.</p>
+                            <div class="blog-meta">
+                                <div class="blog-author">
+                                    <span>👤</span>
+                                    <span>Mike Brown</span>
+                                </div>
+                                <div class="blog-date">
+                                    <span>📅</span>
+                                    <span>2024-03-10</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="blog-card">
+                        <img src="https://picsum.photos/seed/responsive/400/200.jpg" alt="Responsive Design" class="blog-image">
+                        <div class="blog-content">
+                            <h3 class="blog-title">Responsive Design Principles</h3>
+                            <p class="blog-excerpt">Master the art of creating designs that work perfectly on all devices.</p>
+                            <div class="blog-meta">
+                                <div class="blog-author">
+                                    <span>👤</span>
+                                    <span>Emily White</span>
+                                </div>
+                                <div class="blog-date">
+                                    <span>📅</span>
+                                    <span>2024-03-08</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Page -->
+            <div id="contact-page" class="page hidden">
+                <div class="page-header">
+                    <h1 class="page-title">Contact Us</h1>
+                    <p class="page-subtitle">Get in touch with our team</p>
+                </div>
+
+                <div class="contact-form">
+                    <form id="contactForm">
+                        <div class="form-group">
+                            <label class="form-label">Name</label>
+                            <input type="text" name="name" class="form-input" placeholder="Your Name" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-input" placeholder="your.email@example.com" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Message</label>
+                            <textarea name="message" class="form-input form-textarea" placeholder="Your message here..." required></textarea>
+                        </div>
+                        
+                        <button type="submit" class="form-button">Send Message</button>
+                    </form>
+                </div>
+
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <div class="contact-icon">📧</div>
+                        <div class="contact-title">Email</div>
+                        <div class="contact-value">info@multipage-spa.com</div>
+                    </div>
+                    
+                    <div class="contact-item">
+                        <div class="contact-icon">📱</div>
+                        <div class="contact-title">Phone</div>
+                        <div class="contact-value">+1 (555) 123-4567</div>
+                    </div>
+                    
+                    <div class="contact-item">
+                        <div class="contact-icon">📍</div>
+                        <div class="contact-title">Address</div>
+                        <div class="contact-value">123 Web Street, Tech City, TC 12345</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2024 Multi-Page SPA. All rights reserved.</p>
+            <p>Built with ❤️ using Vanilla JavaScript</p>
+        </footer>
+    </div>
+
+    <script>
+        // Page navigation
+        let currentPage = 'home';
+
+        function showPage(pageName) {
+            // Hide all pages
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.add('hidden'));
+            
+            // Show selected page
+            const selectedPage = document.getElementById(pageName + '-page');
+            if (selectedPage) {
+                selectedPage.classList.remove('hidden');
+            }
+            
+            // Update navigation active state
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => link.classList.remove('active'));
+            
+            const activeLink = Array.from(navLinks).find(link => 
+                link.textContent.toLowerCase() === pageName
+            );
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+            
+            currentPage = pageName;
+            
+            // Close mobile menu if open
+            const navLinksContainer = document.getElementById('navLinks');
+            navLinksContainer.classList.remove('active');
+        }
+
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('navLinks');
+            navLinks.classList.toggle('active');
+        }
+
+        // Contact form handling
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form data
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+            
+            // Show success message
+            alert('Thank you for your message! We will get back to you soon.');
+            
+            // Reset form
+            this.reset();
+            
+            console.log('Form submitted:', data);
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            showPage('home');
+        });
+    </script>
+</body>
+</html>

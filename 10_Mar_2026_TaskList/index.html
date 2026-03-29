@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Task List - React App</title>
+    
+    <!-- React and ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel for JSX transformation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .app-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin: 0 0 10px 0;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+            margin: 0;
+        }
+        
+        .task-input-container {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .task-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+        
+        .task-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .add-button {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .add-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .add-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .task-list {
+            padding: 20px 30px 30px;
+            min-height: 200px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        .empty-state-text {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+        
+        .empty-state-subtext {
+            font-size: 0.9em;
+            color: #bbb;
+        }
+        
+        .task-item {
+            background: white;
+            border: 2px solid #f0f0f0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s ease;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .task-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #667eea;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .task-checkbox:hover {
+            background: #f0f4ff;
+        }
+        
+        .task-checkbox.checked {
+            background: #667eea;
+            border-color: #667eea;
+        }
+        
+        .task-checkbox.checked::after {
+            content: '✓';
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .task-text {
+            flex: 1;
+            font-size: 1em;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+        
+        .task-text.completed {
+            text-decoration: line-through;
+            color: #999;
+        }
+        
+        .task-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.8em;
+            color: #999;
+        }
+        
+        .task-time {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .delete-button {
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 15px;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .delete-button:hover {
+            background: #ff3838;
+            transform: scale(1.05);
+        }
+        
+        .stats {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+        
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            padding: 20px 30px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .filter-tab {
+            padding: 10px 20px;
+            background: transparent;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #666;
+        }
+        
+        .filter-tab:hover {
+            background: #f0f4ff;
+        }
+        
+        .filter-tab.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .priority-badge {
+            background: #ff6b6b;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.7em;
+            font-weight: bold;
+        }
+        
+        .priority-badge.medium {
+            background: #feca57;
+        }
+        
+        .priority-badge.low {
+            background: #48dbfb;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function TaskList() {
+            // State for tasks
+            const [tasks, setTasks] = useState([]);
+            
+            // State for input value
+            const [inputValue, setInputValue] = useState('');
+            
+            // State for filter
+            const [filter, setFilter] = useState('all');
+            
+            // State for statistics
+            const [stats, setStats] = useState({ total: 0, completed: 0, pending: 0 });
+
+            // Update statistics whenever tasks change
+            useEffect(() => {
+                const total = tasks.length;
+                const completed = tasks.filter(task => task.completed).length;
+                const pending = total - completed;
+                
+                setStats({ total, completed, pending });
+            }, [tasks]);
+
+            // Add new task
+            const addTask = () => {
+                if (inputValue.trim() === '') {
+                    alert('Please enter a task!');
+                    return;
+                }
+
+                const newTask = {
+                    id: Date.now(),
+                    text: inputValue.trim(),
+                    completed: false,
+                    createdAt: new Date().toLocaleTimeString(),
+                    priority: 'medium' // Default priority
+                };
+
+                setTasks(prev => [newTask, ...prev]);
+                setInputValue('');
+            };
+
+            // Delete task
+            const deleteTask = (id) => {
+                setTasks(prev => prev.filter(task => task.id !== id));
+            };
+
+            // Toggle task completion
+            const toggleTask = (id) => {
+                setTasks(prev => prev.map(task => 
+                    task.id === id ? { ...task, completed: !task.completed } : task
+                ));
+            };
+
+            // Handle input key press
+            const handleKeyPress = (e) => {
+                if (e.key === 'Enter') {
+                    addTask();
+                }
+            };
+
+            // Filter tasks based on selected filter
+            const getFilteredTasks = () => {
+                switch (filter) {
+                    case 'completed':
+                        return tasks.filter(task => task.completed);
+                    case 'pending':
+                        return tasks.filter(task => !task.completed);
+                    default:
+                        return tasks;
+                }
+            };
+
+            // Get priority color
+            const getPriorityColor = (priority) => {
+                switch (priority) {
+                    case 'high': return 'priority-badge';
+                    case 'medium': return 'priority-badge medium';
+                    case 'low': return 'priority-badge low';
+                    default: return 'priority-badge medium';
+                }
+            };
+
+            const filteredTasks = getFilteredTasks();
+
+            return (
+                <div className="app-container">
+                    {/* Header */}
+                    <div className="header">
+                        <h1>📝 Dynamic Task List</h1>
+                        <p>Manage your tasks efficiently with React!</p>
+                    </div>
+
+                    {/* Task Input */}
+                    <div className="task-input-container">
+                        <div className="input-group">
+                            <input
+                                type="text"
+                                className="task-input"
+                                placeholder="What needs to be done?"
+                                value={inputValue}
+                                onChange={(e) => setInputValue(e.target.value)}
+                                onKeyPress={handleKeyPress}
+                            />
+                            <button 
+                                className="add-button" 
+                                onClick={addTask}
+                                disabled={inputValue.trim() === ''}
+                            >
+                                Add Task
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Filter Tabs */}
+                    {tasks.length > 0 && (
+                        <div className="filter-tabs">
+                            <button 
+                                className={`filter-tab ${filter === 'all' ? 'active' : ''}`}
+                                onClick={() => setFilter('all')}
+                            >
+                                All ({stats.total})
+                            </button>
+                            <button 
+                                className={`filter-tab ${filter === 'pending' ? 'active' : ''}`}
+                                onClick={() => setFilter('pending')}
+                            >
+                                Pending ({stats.pending})
+                            </button>
+                            <button 
+                                className={`filter-tab ${filter === 'completed' ? 'active' : ''}`}
+                                onClick={() => setFilter('completed')}
+                            >
+                                Completed ({stats.completed})
+                            </button>
+                        </div>
+                    )}
+
+                    {/* Task List */}
+                    <div className="task-list">
+                        {filteredTasks.length === 0 ? (
+                            <div className="empty-state">
+                                <div className="empty-state-icon">📋</div>
+                                <div className="empty-state-text">
+                                    {tasks.length === 0 ? 'No tasks yet!' : 'No tasks in this category'}
+                                </div>
+                                <div className="empty-state-subtext">
+                                    {tasks.length === 0 ? 'Add your first task above to get started!' : 'Try changing the filter to see more tasks'}
+                                </div>
+                            </div>
+                        ) : (
+                            filteredTasks.map(task => (
+                                <div key={task.id} className="task-item">
+                                    <div 
+                                        className={`task-checkbox ${task.completed ? 'checked' : ''}`}
+                                        onClick={() => toggleTask(task.id)}
+                                    />
+                                    <div className="task-text-container" style={{ flex: 1 }}>
+                                        <div className={`task-text ${task.completed ? 'completed' : ''}`}>
+                                            {task.text}
+                                        </div>
+                                        <div className="task-meta">
+                                            <span className={getPriorityColor(task.priority)}>
+                                                {task.priority.toUpperCase()}
+                                            </span>
+                                            <div className="task-time">
+                                                🕐 {task.createdAt}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button 
+                                        className="delete-button"
+                                        onClick={() => deleteTask(task.id)}
+                                    >
+                                        Delete
+                                    </button>
+                                </div>
+                            ))
+                        )}
+                    </div>
+
+                    {/* Statistics */}
+                    {tasks.length > 0 && (
+                        <div className="stats">
+                            <div className="stat-item">
+                                <div className="stat-number">{stats.total}</div>
+                                <div className="stat-label">Total Tasks</div>
+                            </div>
+                            <div className="stat-item">
+                                <div className="stat-number">{stats.completed}</div>
+                                <div className="stat-label">Completed</div>
+                            </div>
+                            <div className="stat-item">
+                                <div className="stat-number">{stats.pending}</div>
+                                <div className="stat-label">Pending</div>
+                            </div>
+                            <div className="stat-item">
+                                <div className="stat-number">
+                                    {stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0}%
+                                </div>
+                                <div className="stat-label">Progress</div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // Render the app
+        ReactDOM.render(<TaskList />, document.getElementById('root'));
+    </script>
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mood Tracker - React App</title>
+    
+    <!-- React and ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel for JSX transformation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .app-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+        }
+        
+        .header {
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .mood-display {
+            margin: 30px 0;
+            padding: 30px;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .mood-emoji {
+            font-size: 4em;
+            margin-bottom: 15px;
+            animation: bounce 0.5s ease;
+        }
+        
+        .mood-text {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .mood-description {
+            color: #666;
+            font-size: 1em;
+        }
+        
+        .mood-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+        
+        .mood-button {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .mood-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .mood-button.active {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .mood-button-emoji {
+            font-size: 2em;
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        .mood-button-label {
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .history {
+            margin-top: 40px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+        
+        .history h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 10px;
+        }
+        
+        .history-mood {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .history-time {
+            color: #999;
+            font-size: 0.9em;
+        }
+        
+        .stats {
+            margin-top: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        /* Mood-specific styles */
+        .happy {
+            background: linear-gradient(135deg, #fff9c4 0%, #ffeb3b 100%);
+            color: #f57f17;
+        }
+        
+        .sad {
+            background: linear-gradient(135deg, #e3f2fd 0%, #2196f3 100%);
+            color: #1565c0;
+        }
+        
+        .excited {
+            background: linear-gradient(135deg, #fff3e0 0%, #ff9800 100%);
+            color: #e65100;
+        }
+        
+        .angry {
+            background: linear-gradient(135deg, #ffebee 0%, #f44336 100%);
+            color: #c62828;
+        }
+        
+        .neutral {
+            background: linear-gradient(135deg, #f5f5f5 0%, #9e9e9e 100%);
+            color: #424242;
+        }
+        
+        .anxious {
+            background: linear-gradient(135deg, #f3e5f5 0%, #9c27b0 100%);
+            color: #6a1b9a;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Mood data
+        const moods = [
+            { id: 'happy', emoji: '😊', label: 'Happy', color: 'happy', description: 'Feeling great and positive!' },
+            { id: 'sad', emoji: '😢', label: 'Sad', color: 'sad', description: 'Feeling down and blue' },
+            { id: 'excited', emoji: '🤩', label: 'Excited', color: 'excited', description: 'Super excited and energetic!' },
+            { id: 'angry', emoji: '😠', label: 'Angry', color: 'angry', description: 'Feeling frustrated and upset' },
+            { id: 'neutral', emoji: '😐', label: 'Neutral', color: 'neutral', description: 'Feeling okay, nothing special' },
+            { id: 'anxious', emoji: '😰', label: 'Anxious', color: 'anxious', description: 'Feeling worried and nervous' }
+        ];
+
+        function MoodTracker() {
+            // State for current mood
+            const [currentMood, setCurrentMood] = useState(null);
+            
+            // State for mood history
+            const [moodHistory, setMoodHistory] = useState([]);
+            
+            // State for statistics
+            const [stats, setStats] = useState({});
+
+            // Update statistics whenever mood history changes
+            useEffect(() => {
+                const moodCounts = {};
+                moodHistory.forEach(item => {
+                    moodCounts[item.mood] = (moodCounts[item.mood] || 0) + 1;
+                });
+                setStats(moodCounts);
+            }, [moodHistory]);
+
+            // Handle mood selection
+            const handleMoodSelect = (mood) => {
+                setCurrentMood(mood);
+                
+                // Add to history
+                const newEntry = {
+                    mood: mood.id,
+                    emoji: mood.emoji,
+                    label: mood.label,
+                    timestamp: new Date().toLocaleTimeString()
+                };
+                
+                setMoodHistory(prev => [newEntry, ...prev].slice(0, 10)); // Keep last 10 entries
+            };
+
+            // Get current mood object
+            const getCurrentMoodObject = () => {
+                return moods.find(mood => mood.id === currentMood?.id);
+            };
+
+            return (
+                <div className="app-container">
+                    {/* Header */}
+                    <div className="header">
+                        <h1>🎭 Mood Tracker</h1>
+                        <p>How are you feeling today? Select your mood below!</p>
+                    </div>
+
+                    {/* Current Mood Display */}
+                    {currentMood && (
+                        <div className={`mood-display ${currentMood.color}`}>
+                            <div className="mood-emoji">{currentMood.emoji}</div>
+                            <div className="mood-text">{currentMood.label}</div>
+                            <div className="mood-description">{currentMood.description}</div>
+                        </div>
+                    )}
+
+                    {/* Mood Selection Buttons */}
+                    <div className="mood-options">
+                        {moods.map(mood => (
+                            <button
+                                key={mood.id}
+                                className={`mood-button ${currentMood?.id === mood.id ? 'active' : ''}`}
+                                onClick={() => handleMoodSelect(mood)}
+                            >
+                                <span className="mood-button-emoji">{mood.emoji}</span>
+                                <span className="mood-button-label">{mood.label}</span>
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* Mood History */}
+                    {moodHistory.length > 0 && (
+                        <div className="history">
+                            <h3>📊 Recent Moods</h3>
+                            {moodHistory.map((entry, index) => (
+                                <div key={index} className="history-item">
+                                    <div className="history-mood">
+                                        <span>{entry.emoji}</span>
+                                        <span>{entry.label}</span>
+                                    </div>
+                                    <div className="history-time">{entry.timestamp}</div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
+                    {/* Statistics */}
+                    {Object.keys(stats).length > 0 && (
+                        <div className="stats">
+                            <h3 style={{ gridColumn: '1/-1', marginBottom: '15px' }}>📈 Mood Statistics</h3>
+                            {Object.entries(stats).map(([moodId, count]) => {
+                                const mood = moods.find(m => m.id === moodId);
+                                return (
+                                    <div key={moodId} className="stat-card">
+                                        <div className="stat-number">{count}</div>
+                                        <div className="stat-label">{mood.emoji} {mood.label}</div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+
+                    {/* Instructions */}
+                    {!currentMood && (
+                        <div style={{ marginTop: '30px', padding: '20px', background: '#f0f4ff', borderRadius: '15px' }}>
+                            <h3>👋 Welcome!</h3>
+                            <p>Click on any mood above to track how you're feeling. Your mood history and statistics will appear here.</p>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // Render the app
+        ReactDOM.render(<MoodTracker />, document.getElementById('root'));
+    </script>
+</body>
+</html>

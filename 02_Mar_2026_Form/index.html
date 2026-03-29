@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Form Validation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .form-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .form-header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .form-header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .form-body {
+            padding: 40px 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-label .required {
+            color: #ff4757;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-input.error {
+            border-color: #ff4757;
+            box-shadow: 0 0 0 3px rgba(255, 71, 87, 0.1);
+        }
+
+        .form-input.success {
+            border-color: #2ed573;
+            box-shadow: 0 0 0 3px rgba(46, 213, 115, 0.1);
+        }
+
+        .validation-message {
+            margin-top: 8px;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .validation-message.error {
+            color: #ff4757;
+        }
+
+        .validation-message.success {
+            color: #2ed573;
+        }
+
+        .validation-message.info {
+            color: #667eea;
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 1px solid #c3e6cb;
+            animation: slideIn 0.5s ease;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 1px solid #f5c6cb;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .input-icon {
+            position: relative;
+        }
+
+        .input-icon .icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2em;
+        }
+
+        .input-icon.success .icon {
+            color: #2ed573;
+        }
+
+        .input-icon.error .icon {
+            color: #ff4757;
+        }
+
+        .form-footer {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .form-footer p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .requirements {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .requirements h4 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+
+        .requirement-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .requirement-item.met {
+            color: #2ed573;
+        }
+
+        .requirement-item.not-met {
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <div class="form-header">
+            <h1>📝 Interactive Form</h1>
+            <p>Experience real-time validation and user feedback</p>
+        </div>
+
+        <div class="form-body">
+            <div id="messageContainer"></div>
+
+            <form id="interactiveForm">
+                <!-- Full Name -->
+                <div class="form-group">
+                    <label class="form-label">
+                        Full Name <span class="required">*</span>
+                    </label>
+                    <div class="input-icon">
+                        <input 
+                            type="text" 
+                            id="fullName" 
+                            class="form-input" 
+                            placeholder="Enter your full name"
+                        >
+                        <span class="icon"></span>
+                    </div>
+                    <div class="validation-message"></div>
+                </div>
+
+                <!-- Email -->
+                <div class="form-group">
+                    <label class="form-label">
+                        Email Address <span class="required">*</span>
+                    </label>
+                    <div class="input-icon">
+                        <input 
+                            type="email" 
+                            id="email" 
+                            class="form-input" 
+                            placeholder="your.email@example.com"
+                        >
+                        <span class="icon"></span>
+                    </div>
+                    <div class="validation-message"></div>
+                </div>
+
+                <!-- Phone -->
+                <div class="form-group">
+                    <label class="form-label">
+                        Phone Number <span class="required">*</span>
+                    </label>
+                    <div class="input-icon">
+                        <input 
+                            type="tel" 
+                            id="phone" 
+                            class="form-input" 
+                            placeholder="+91 98765 43210"
+                        >
+                        <span class="icon"></span>
+                    </div>
+                    <div class="validation-message"></div>
+                </div>
+
+                <!-- Age -->
+                <div class="form-group">
+                    <label class="form-label">
+                        Age <span class="required">*</span>
+                    </label>
+                    <div class="input-icon">
+                        <input 
+                            type="number" 
+                            id="age" 
+                            class="form-input" 
+                            placeholder="Enter your age"
+                            min="1"
+                            max="120"
+                        >
+                        <span class="icon"></span>
+                    </div>
+                    <div class="validation-message"></div>
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                    <label class="form-label">
+                        Password <span class="required">*</span>
+                    </label>
+                    <div class="input-icon">
+                        <input 
+                            type="password" 
+                            id="password" 
+                            class="form-input" 
+                            placeholder="Enter a strong password"
+                        >
+                        <span class="icon"></span>
+                    </div>
+                    <div class="validation-message"></div>
+                    <div class="requirements">
+                        <h4>Password Requirements:</h4>
+                        <div class="requirement-item" id="req-length">
+                            <span>○</span> At least 8 characters
+                        </div>
+                        <div class="requirement-item" id="req-uppercase">
+                            <span>○</span> At least 1 uppercase letter
+                        </div>
+                        <div class="requirement-item" id="req-lowercase">
+                            <span>○</span> At least 1 lowercase letter
+                        </div>
+                        <div class="requirement-item" id="req-number">
+                            <span>○</span> At least 1 number
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="form-group">
+                    <label class="form-label">
+                        Confirm Password <span class="required">*</span>
+                    </label>
+                    <div class="input-icon">
+                        <input 
+                            type="password" 
+                            id="confirmPassword" 
+                            class="form-input" 
+                            placeholder="Confirm your password"
+                        >
+                        <span class="icon"></span>
+                    </div>
+                    <div class="validation-message"></div>
+                </div>
+
+                <!-- Website -->
+                <div class="form-group">
+                    <label class="form-label">
+                        Personal Website (Optional)
+                    </label>
+                    <div class="input-icon">
+                        <input 
+                            type="url" 
+                            id="website" 
+                            class="form-input" 
+                            placeholder="https://yourwebsite.com"
+                        >
+                        <span class="icon"></span>
+                    </div>
+                    <div class="validation-message"></div>
+                </div>
+
+                <!-- Bio -->
+                <div class="form-group">
+                    <label class="form-label">
+                        Tell us about yourself (Optional)
+                    </label>
+                    <div class="input-icon">
+                        <textarea 
+                            id="bio" 
+                            class="form-input" 
+                            placeholder="Write a brief introduction about yourself..."
+                            rows="4"
+                        ></textarea>
+                        <span class="icon"></span>
+                    </div>
+                    <div class="validation-message"></div>
+                </div>
+
+                <button type="submit" class="submit-button">
+                    Submit Form
+                </button>
+            </form>
+        </div>
+
+        <div class="form-footer">
+            <p>This form demonstrates real-time validation with user-friendly feedback</p>
+        </div>
+    </div>
+
+    <script>
+        // Form validation logic
+        const form = document.getElementById('interactiveForm');
+        const messageContainer = document.getElementById('messageContainer');
+
+        // Validation patterns
+        const patterns = {
+            name: /^[a-zA-Z\s]{2,50}$/,
+            email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+            phone: /^[\+]?[0-9\s\-\(\)]{10,15}$/,
+            password: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/,
+            url: /^https?:\/\/.+\..+/
+        };
+
+        // Validation functions
+        const validators = {
+            fullName: (value) => {
+                if (!value.trim()) return { valid: false, message: 'Full name is required' };
+                if (!patterns.name.test(value)) return { valid: false, message: 'Please enter a valid name (letters only, 2-50 characters)' };
+                return { valid: true, message: 'Valid name' };
+            },
+            
+            email: (value) => {
+                if (!value.trim()) return { valid: false, message: 'Email is required' };
+                if (!patterns.email.test(value)) return { valid: false, message: 'Please enter a valid email address' };
+                return { valid: true, message: 'Valid email address' };
+            },
+            
+            phone: (value) => {
+                if (!value.trim()) return { valid: false, message: 'Phone number is required' };
+                if (!patterns.phone.test(value)) return { valid: false, message: 'Please enter a valid phone number' };
+                return { valid: true, message: 'Valid phone number' };
+            },
+            
+            age: (value) => {
+                if (!value) return { valid: false, message: 'Age is required' };
+                const age = parseInt(value);
+                if (isNaN(age) || age < 1 || age > 120) return { valid: false, message: 'Please enter a valid age (1-120)' };
+                return { valid: true, message: 'Valid age' };
+            },
+            
+            password: (value) => {
+                if (!value) return { valid: false, message: 'Password is required' };
+                if (value.length < 8) return { valid: false, message: 'Password must be at least 8 characters' };
+                if (!patterns.password.test(value)) return { valid: false, message: 'Password must contain uppercase, lowercase, and number' };
+                return { valid: true, message: 'Strong password' };
+            },
+            
+            confirmPassword: (value, password) => {
+                if (!value) return { valid: false, message: 'Please confirm your password' };
+                if (value !== password) return { valid: false, message: 'Passwords do not match' };
+                return { valid: true, message: 'Passwords match' };
+            },
+            
+            website: (value) => {
+                if (!value) return { valid: true, message: '' };
+                if (!patterns.url.test(value)) return { valid: false, message: 'Please enter a valid URL (http:// or https://)' };
+                return { valid: true, message: 'Valid URL' };
+            },
+            
+            bio: (value) => {
+                if (value.length > 500) return { valid: false, message: 'Bio must be less than 500 characters' };
+                return { valid: true, message: `${value.length}/500 characters` };
+            }
+        };
+
+        // Update field validation
+        function updateFieldValidation(fieldId, value, compareValue = null) {
+            const field = document.getElementById(fieldId);
+            const validationMessage = field.parentElement.nextElementSibling;
+            const icon = field.parentElement.querySelector('.icon');
+            
+            let result;
+            if (fieldId === 'confirmPassword') {
+                const password = document.getElementById('password').value;
+                result = validators[fieldId](value, password);
+            } else {
+                result = validators[fieldId](value);
+            }
+
+            // Update field styling
+            field.classList.remove('error', 'success');
+            field.parentElement.classList.remove('error', 'success');
+            
+            if (value) {
+                if (result.valid) {
+                    field.classList.add('success');
+                    field.parentElement.classList.add('success');
+                    icon.textContent = '✓';
+                } else {
+                    field.classList.add('error');
+                    field.parentElement.classList.add('error');
+                    icon.textContent = '✗';
+                }
+                
+                validationMessage.innerHTML = `<span>${result.valid ? '✓' : '⚠️'}</span> ${result.message}`;
+                validationMessage.className = `validation-message ${result.valid ? 'success' : 'error'}`;
+            } else {
+                icon.textContent = '';
+                validationMessage.innerHTML = '';
+            }
+
+            // Update password requirements
+            if (fieldId === 'password') {
+                updatePasswordRequirements(value);
+            }
+
+            return result.valid;
+        }
+
+        // Update password requirements
+        function updatePasswordRequirements(password) {
+            const requirements = {
+                length: password.length >= 8,
+                uppercase: /[A-Z]/.test(password),
+                lowercase: /[a-z]/.test(password),
+                number: /\d/.test(password)
+            };
+
+            Object.keys(requirements).forEach(req => {
+                const element = document.getElementById(`req-${req}`);
+                if (requirements[req]) {
+                    element.classList.add('met');
+                    element.classList.remove('not-met');
+                    element.querySelector('span').textContent = '✓';
+                } else {
+                    element.classList.remove('met');
+                    element.classList.add('not-met');
+                    element.querySelector('span').textContent = '○';
+                }
+            });
+        }
+
+        // Add real-time validation listeners
+        document.querySelectorAll('.form-input').forEach(input => {
+            input.addEventListener('input', (e) => {
+                updateFieldValidation(e.target.id, e.target.value);
+            });
+
+            input.addEventListener('blur', (e) => {
+                if (e.target.value) {
+                    updateFieldValidation(e.target.id, e.target.value);
+                }
+            });
+        });
+
+        // Form submission
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            // Validate all required fields
+            const requiredFields = ['fullName', 'email', 'phone', 'age', 'password', 'confirmPassword'];
+            let isValid = true;
+            let firstInvalidField = null;
+
+            requiredFields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                const result = updateFieldValidation(fieldId, field.value);
+                
+                if (!result.valid) {
+                    isValid = false;
+                    if (!firstInvalidField) {
+                        firstInvalidField = field;
+                    }
+                }
+            });
+
+            // Validate optional fields
+            const website = document.getElementById('website').value;
+            const bio = document.getElementById('bio').value;
+
+            if (website) {
+                const websiteResult = updateFieldValidation('website', website);
+                if (!websiteResult.valid) isValid = false;
+            }
+
+            if (bio) {
+                const bioResult = updateFieldValidation('bio', bio);
+                if (!bioResult.valid) isValid = false;
+            }
+
+            // Show result
+            if (isValid) {
+                showMessage('success', '🎉 Form submitted successfully! All validations passed.');
+                form.reset();
+                
+                // Clear all validation states
+                document.querySelectorAll('.form-input').forEach(input => {
+                    input.classList.remove('error', 'success');
+                    input.parentElement.classList.remove('error', 'success');
+                    input.parentElement.querySelector('.icon').textContent = '';
+                    input.parentElement.nextElementSibling.innerHTML = '';
+                });
+
+                // Reset password requirements
+                document.querySelectorAll('.requirement-item').forEach(item => {
+                    item.classList.remove('met');
+                    item.classList.add('not-met');
+                    item.querySelector('span').textContent = '○';
+                });
+            } else {
+                showMessage('error', '❌ Please fix the validation errors before submitting.');
+                if (firstInvalidField) {
+                    firstInvalidField.focus();
+                }
+            }
+        });
+
+        // Show message function
+        function showMessage(type, message) {
+            messageContainer.innerHTML = `
+                <div class="${type}-message">
+                    ${message}
+                </div>
+            `;
+
+            // Auto-hide success message after 5 seconds
+            if (type === 'success') {
+                setTimeout(() => {
+                    messageContainer.innerHTML = '';
+                }, 5000);
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('📝 Interactive Form with Real-time Validation Loaded');
+            console.log('Try filling out the form to see real-time validation in action!');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client-Server Architecture & Website Loading Process</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .header h1 {
+            color: #4a5568;
+            margin: 0;
+            font-size: 2.5em;
+        }
+        .section {
+            margin-bottom: 40px;
+        }
+        .section h2 {
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .architecture-diagram {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .client-box, .server-box, .dns-box {
+            display: inline-block;
+            padding: 20px;
+            margin: 10px;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+            min-width: 150px;
+        }
+        .client-box {
+            background: #48bb78;
+        }
+        .server-box {
+            background: #ed8936;
+        }
+        .dns-box {
+            background: #9f7aea;
+        }
+        .arrow {
+            font-size: 2em;
+            color: #4a5568;
+            margin: 0 10px;
+        }
+        .steps {
+            counter-reset: step-counter;
+        }
+        .step {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f7fafc;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+            position: relative;
+        }
+        .step::before {
+            counter-increment: step-counter;
+            content: counter(step-counter);
+            position: absolute;
+            left: -20px;
+            top: 15px;
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .step h3 {
+            margin: 0 0 10px 0;
+            color: #2d3748;
+        }
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        .highlight {
+            background: #fef5e7;
+            padding: 15px;
+            border-left: 4px solid #f39c12;
+            margin: 15px 0;
+        }
+        .flow-diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 30px 0;
+        }
+        .flow-item {
+            background: white;
+            border: 2px solid #667eea;
+            padding: 15px 30px;
+            margin: 10px 0;
+            border-radius: 25px;
+            font-weight: bold;
+            color: #4a5568;
+            position: relative;
+        }
+        .flow-item::after {
+            content: '↓';
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.5em;
+            color: #667eea;
+        }
+        .flow-item:last-child::after {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🌐 Client-Server Architecture</h1>
+            <p>Understanding How Websites Work</p>
+        </header>
+
+        <!-- Client-Server Architecture Section -->
+        <section class="section">
+            <h2>🏗️ Client-Server Architecture</h2>
+            
+            <div class="architecture-diagram">
+                <h3>Basic Architecture</h3>
+                <div style="margin: 30px 0;">
+                    <div class="client-box">CLIENT<br>(Browser)</div>
+                    <span class="arrow">↔</span>
+                    <div class="server-box">SERVER<br>(Web Server)</div>
+                </div>
+                <p style="margin-top: 30px;">
+                    <strong>Client:</strong> Your web browser (Chrome, Firefox, Safari)<br>
+                    <strong>Server:</strong> Computer that stores and serves website files
+                </p>
+            </div>
+
+            <div class="highlight">
+                <h4>🔍 What is Client-Server Architecture?</h4>
+                <p>
+                    Client-Server architecture is a computing model where:
+                </p>
+                <ul>
+                    <li><strong>Client</strong> requests services or resources</li>
+                    <li><strong>Server</strong> provides those services or resources</li>
+                    <li>Communication happens over the internet using HTTP/HTTPS protocols</li>
+                    <li>Multiple clients can connect to one server simultaneously</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Website Loading Process Section -->
+        <section class="section">
+            <h2>🚀 What Happens When You Open a Website?</h2>
+            
+            <div class="flow-diagram">
+                <div class="flow-item">User types URL in browser</div>
+                <div class="flow-item">DNS Resolution</div>
+                <div class="flow-item">TCP Connection</div>
+                <div class="flow-item">HTTP Request</div>
+                <div class="flow-item">Server Processing</div>
+                <div class="flow-item">HTTP Response</div>
+                <div class="flow-item">Browser Rendering</div>
+            </div>
+
+            <div class="steps">
+                <div class="step">
+                    <h3>Step 1: User Input</h3>
+                    <p>You type a URL like <code>https://www.example.com</code> in your browser and press Enter.</p>
+                    <div class="code-block">
+                        Browser URL Bar: https://www.example.com
+                    </div>
+                </div>
+
+                <div class="step">
+                    <h3>Step 2: DNS Resolution</h3>
+                    <p>The browser needs to convert the domain name to an IP address.</p>
+                    <div class="architecture-diagram" style="margin: 10px 0;">
+                        <div class="client-box" style="font-size: 0.9em;">Browser</div>
+                        <span class="arrow" style="font-size: 1.5em;">→</span>
+                        <div class="dns-box" style="font-size: 0.9em;">DNS Server</div>
+                        <span class="arrow" style="font-size: 1.5em;">→</span>
+                        <div class="server-box" style="font-size: 0.9em;">IP: 93.184.216.34</div>
+                    </div>
+                    <p>DNS (Domain Name System) acts like the internet's phonebook, translating domain names to IP addresses.</p>
+                </div>
+
+                <div class="step">
+                    <h3>Step 3: TCP Connection</h3>
+                    <p>Browser establishes a TCP connection with the server using the IP address.</p>
+                    <div class="code-block">
+                        TCP Handshake: SYN → SYN-ACK → ACK
+                        Connection established on port 443 (HTTPS) or 80 (HTTP)
+                    </div>
+                </div>
+
+                <div class="step">
+                    <h3>Step 4: HTTP Request</h3>
+                    <p>Browser sends an HTTP request to the server asking for the website.</p>
+                    <div class="code-block">
+                        GET / HTTP/1.1
+                        Host: www.example.com
+                        User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64)
+                        Accept: text/html,application/xhtml+xml
+                        Connection: keep-alive
+                    </div>
+                </div>
+
+                <div class="step">
+                    <h3>Step 5: Server Processing</h3>
+                    <p>The server receives the request and processes it:</p>
+                    <ul>
+                        <li>Authenticates the request</li>
+                        <li>Finds the requested files (HTML, CSS, JS, images)</li>
+                        <li>Prepares the response</li>
+                    </ul>
+                </div>
+
+                <div class="step">
+                    <h3>Step 6: HTTP Response</h3>
+                    <p>Server sends back the requested files with HTTP response headers.</p>
+                    <div class="code-block">
+                        HTTP/1.1 200 OK
+                        Content-Type: text/html
+                        Content-Length: 1256
+                        Date: Mon, 09 Feb 2026 10:30:00 GMT
+                        
+                        &lt;!DOCTYPE html&gt;
+                        &lt;html&gt;
+                        &lt;head&gt;...&lt;/head&gt;
+                        &lt;body&gt;...&lt;/body&gt;
+                        &lt;/html&gt;
+                    </div>
+                </div>
+
+                <div class="step">
+                    <h3>Step 7: Browser Rendering</h3>
+                    <p>Browser receives and renders the content:</p>
+                    <ul>
+                        <li><strong>Parse HTML:</strong> Creates DOM (Document Object Model)</li>
+                        <li><strong>Parse CSS:</strong> Creates CSSOM (CSS Object Model)</li>
+                        <li><strong>Execute JavaScript:</strong> Adds interactivity</li>
+                        <li><strong>Render Tree:</strong> Combines DOM and CSSOM</li>
+                        <li><strong>Layout:</strong> Calculates positions and sizes</li>
+                        <li><strong>Paint:</strong> Draws pixels on screen</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Key Components Section -->
+        <section class="section">
+            <h2>🔧 Key Components Involved</h2>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                <div class="highlight">
+                    <h4>🌍 DNS Server</h4>
+                    <p>Translates domain names to IP addresses</p>
+                </div>
+                <div class="highlight">
+                    <h4>🖥️ Web Browser</h4>
+                    <p>Client software that displays web pages</p>
+                </div>
+                <div class="highlight">
+                    <h4>🗄️ Web Server</h4>
+                    <p>Stores and serves website files</p>
+                </div>
+                <div class="highlight">
+                    <h4>📡 Internet</h4>
+                    <p>Network that connects everything</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Summary Section -->
+        <section class="section">
+            <h2>📝 Summary</h2>
+            <p>
+                When you open a website, your browser (client) communicates with a web server through a series of steps:
+                DNS resolution → TCP connection → HTTP request → Server processing → HTTP response → Browser rendering.
+                This entire process happens in milliseconds, allowing you to access websites instantly from anywhere in the world!
+            </p>
+            
+            <div class="highlight">
+                <h4>🎯 Key Takeaways</h4>
+                <ul>
+                    <li>Client-Server architecture enables distributed computing</li>
+                    <li>DNS is crucial for human-readable internet addresses</li>
+                    <li>HTTP/HTTPS protocols govern web communication</li>
+                    <li>Browsers render HTML, CSS, and JavaScript into interactive pages</li>
+                    <li>The entire process is optimized for speed and reliability</li>
+                </ul>
+            </div>
+        </section>
+    </div>
+</body>
+</html>

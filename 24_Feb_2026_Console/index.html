@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Console Calculator Challenge</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .console-demo {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+        .command {
+            color: #569cd6;
+        }
+        .result {
+            color: #ce9178;
+        }
+        .error {
+            color: #f48771;
+        }
+        .success {
+            color: #4ec9b0;
+        }
+        .function-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .function-box h3 {
+            color: #667eea;
+            margin-top: 0;
+        }
+        .step {
+            background: #e3f2fd;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #2196f3;
+        }
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-left: 4px solid #ffc107;
+            margin: 15px 0;
+        }
+        .code-block {
+            background: #f4f4f4;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧮 Console Calculator Challenge</h1>
+            <p>Learn JavaScript by building calculator functions in the browser console</p>
+        </div>
+
+        <div class="highlight">
+            <h3>🚀 How to Use This Calculator:</h3>
+            <ol>
+                <li>Open Developer Console (Press F12 or Ctrl+Shift+I)</li>
+                <li>Go to Console tab</li>
+                <li>Type calculator functions and press Enter</li>
+                <li>See results instantly in the console!</li>
+            </ol>
+        </div>
+
+        <h2>📱 Available Calculator Functions</h2>
+
+        <div class="function-box">
+            <h3>Basic Arithmetic Operations</h3>
+            <div class="code-block">
+// Addition
+add(5, 3)        // Returns: 8
+
+// Subtraction  
+subtract(10, 4)   // Returns: 6
+
+// Multiplication
+multiply(6, 7)     // Returns: 42
+
+// Division
+divide(15, 3)     // Returns: 5
+            </div>
+        </div>
+
+        <div class="function-box">
+            <h3>Advanced Calculator Functions</h3>
+            <div class="code-block">
+// Power (exponentiation)
+power(2, 3)       // Returns: 8 (2³)
+
+// Square Root
+squareRoot(16)    // Returns: 4
+
+// Percentage
+percentage(25, 200) // Returns: 12.5 (25 is 12.5% of 200)
+
+// Average of numbers
+average([10, 20, 30]) // Returns: 20
+            </div>
+        </div>
+
+        <div class="function-box">
+            <h3>Helper Functions</h3>
+            <div class="code-block">
+// Clear console
+clearConsole()
+
+// Show calculator help
+showHelp()
+
+// Calculator history
+getHistory()
+
+// Scientific calculator mode
+scientificMode()
+            </div>
+        </div>
+
+        <h2>🎮 Try These Examples in Console:</h2>
+
+        <div class="console-demo">
+            <div><span class="command">></span> <span class="success">add(10, 5)</span></div>
+            <div><span class="result">← 15</span></div>
+            <div>&nbsp;</div>
+            <div><span class="command">></span> <span class="success">multiply(4, 7)</span></div>
+            <div><span class="result">← 28</span></div>
+            <div>&nbsp;</div>
+            <div><span class="command">></span> <span class="success">divide(20, 4)</span></div>
+            <div><span class="result">← 5</span></div>
+            <div>&nbsp;</div>
+            <div><span class="command">></span> <span class="success">power(3, 2)</span></div>
+            <div><span class="result">← 9</span></div>
+            <div>&nbsp;</div>
+            <div><span class="command">></span> <span class="success">squareRoot(25)</span></div>
+            <div><span class="result">← 5</span></div>
+        </div>
+
+        <h2>📚 Learning Steps</h2>
+
+        <div class="step">
+            <h3>Step 1: Basic Operations</h3>
+            <p>Start with simple addition and subtraction to understand how functions work.</p>
+            <div class="code-block">add(2, 2) → 4</div>
+        </div>
+
+        <div class="step">
+            <h3>Step 2: Complex Calculations</h3>
+            <p>Try combining multiple operations:</p>
+            <div class="code-block">add(multiply(3, 4), subtract(10, 2)) → 20</div>
+        </div>
+
+        <div class="step">
+            <h3>Step 3: Error Handling</h3>
+            <p>See what happens with invalid inputs:</p>
+            <div class="code-block">divide(10, 0) → "Error: Cannot divide by zero!"</div>
+        </div>
+
+        <div class="step">
+            <h3>Step 4: Advanced Features</h3>
+            <p>Explore scientific functions and history tracking:</p>
+            <div class="code-block">scientificMode() → Enables advanced calculator features</div>
+        </div>
+
+        <h2>🛠️ What You'll Learn:</h2>
+
+        <ul>
+            <li><strong>JavaScript Functions:</strong> How to create and call functions</li>
+            <li><strong>Parameters:</strong> Passing values to functions</li>
+            <li><strong>Return Values:</strong> Getting results from functions</li>
+            <li><strong>Error Handling:</strong> Dealing with invalid inputs</li>
+            <li><strong>Console Methods:</strong> Using console.log, console.error</li>
+            <li><strong>Data Types:</strong> Working with numbers and strings</li>
+            <li><strong>Conditional Logic:</strong> If-else statements</li>
+            <li><strong>Arrays:</strong> Working with lists of numbers</li>
+        </ul>
+
+        <div class="highlight">
+            <h3>💡 Pro Tips:</h3>
+            <ul>
+                <li>Use arrow keys to navigate previous commands in console</li>
+                <li>Try typing just the function name to see its code</li>
+                <li>Use console.clear() to clean up the console</li>
+                <li>Experiment with different number combinations</li>
+                <li>Try to break the calculator with edge cases!</li>
+            </ul>
+        </div>
+
+        <h2>🎯 Challenge Tasks:</h2>
+
+        <ol>
+            <li>Calculate the area of a rectangle: multiply(width, height)</li>
+            <li>Find the average of your test scores: average([85, 92, 78, 96])</li>
+            <li>Calculate compound interest using power() function</li>
+            <li>Create a complex calculation combining multiple operations</li>
+            <li>Test error handling with invalid inputs</li>
+        </ol>
+    </div>
+
+    <script>
+        // ==================== CALCULATOR FUNCTIONS ====================
+        
+        // Console styling
+        const styles = {
+            success: 'color: #4ec9b0; font-weight: bold;',
+            error: 'color: #f48771; font-weight: bold;',
+            info: 'color: #569cd6; font-weight: bold;',
+            warning: 'color: #dcdcaa; font-weight: bold;'
+        };
+
+        // History tracking
+        let calculatorHistory = [];
+
+        // Helper function to log to console with styling
+        function log(message, type = 'info') {
+            console.log(`%c${message}`, styles[type]);
+        }
+
+        // Helper function to add to history
+        function addToHistory(operation, result) {
+            calculatorHistory.push({
+                operation: operation,
+                result: result,
+                timestamp: new Date().toLocaleTimeString()
+            });
+        }
+
+        // ==================== BASIC ARITHMETIC ====================
+        
+        function add(a, b) {
+            if (typeof a !== 'number' || typeof b !== 'number') {
+                const error = 'Error: Both arguments must be numbers!';
+                console.error(`%c${error}`, styles.error);
+                return error;
+            }
+            
+            const result = a + b;
+            const operation = `${a} + ${b}`;
+            
+            console.log(`%c${operation} = ${result}`, styles.success);
+            addToHistory(operation, result);
+            return result;
+        }
+
+        function subtract(a, b) {
+            if (typeof a !== 'number' || typeof b !== 'number') {
+                const error = 'Error: Both arguments must be numbers!';
+                console.error(`%c${error}`, styles.error);
+                return error;
+            }
+            
+            const result = a - b;
+            const operation = `${a} - ${b}`;
+            
+            console.log(`%c${operation} = ${result}`, styles.success);
+            addToHistory(operation, result);
+            return result;
+        }
+
+        function multiply(a, b) {
+            if (typeof a !== 'number' || typeof b !== 'number') {
+                const error = 'Error: Both arguments must be numbers!';
+                console.error(`%c${error}`, styles.error);
+                return error;
+            }
+            
+            const result = a * b;
+            const operation = `${a} × ${b}`;
+            
+            console.log(`%c${operation} = ${result}`, styles.success);
+            addToHistory(operation, result);
+            return result;
+        }
+
+        function divide(a, b) {
+            if (typeof a !== 'number' || typeof b !== 'number') {
+                const error = 'Error: Both arguments must be numbers!';
+                console.error(`%c${error}`, styles.error);
+                return error;
+            }
+            
+            if (b === 0) {
+                const error = 'Error: Cannot divide by zero!';
+                console.error(`%c${error}`, styles.error);
+                return error;
+            }
+            
+            const result = a / b;
+            const operation = `${a} ÷ ${b}`;
+            
+            console.log(`%c${operation} = ${result}`, styles.success);
+            addToHistory(operation, result);
+            return result;
+        }
+
+        // ==================== ADVANCED FUNCTIONS ====================
+        
+        function power(base, exponent) {
+            if (typeof base !== 'number' || typeof exponent !== 'number') {
+                const error = 'Error: Both arguments must be numbers!';
+                console.error(`%c${error}`, styles.error);
+                return error;
+            }
+            
+            const result = Math.pow(base, exponent);
+            const operation = `${base}^${exponent}`;
+            
+            console.log(`%c${operation} = ${result}`, styles.success);
+            addToHistory(operation, result);
+            return result;
+        }
+
+        function squareRoot(number) {
+            if (typeof number !== 'number') {
+                const error = 'Error: Argument must be a number!';
+                console.error(`%c${error}`, styles.error);
+                return error;
+            }
+            
+            if (number < 0) {
+                const error = 'Error: Cannot calculate square root of negative number!';
+                console.error(`%c${error}`, styles.error);
+                return error;
+            }
+            
+            const result = Math.sqrt(number);
+            const operation = `√${number}`;
+            
+            console.log(`%c${operation} = ${result}`, styles.success);
+            addToHistory(operation, result);
+            return result;
+        }
+
+        function percentage(part, whole) {
+            if (typeof part !== 'number' || typeof whole !== 'number') {
+                const error = 'Error: Both arguments must be numbers!';
+                console.error(`%c${error}`, styles.error);
+                return error;
+            }
+            
+            if (whole === 0) {
+                const error = 'Error: Whole number cannot be zero!';
+                console.error(`%c${error}`, styles.error);
+                return error;
+            }
+            
+            const result = (part / whole) * 100;
+            const operation = `${part} is ${result}% of ${whole}`;
+            
+            console.log(`%c${operation}`, styles.success);
+            addToHistory(operation, result);
+            return result;
+        }
+
+        function average(numbers) {
+            if (!Array.isArray(numbers)) {
+                const error = 'Error: Argument must be an array of numbers!';
+                console.error(`%c${error}`, styles.error);
+                return error;
+            }
+            
+            if (numbers.length === 0) {
+                const error = 'Error: Array cannot be empty!';
+                console.error(`%c${error}`, styles.error);
+                return error;
+            }
+            
+            const validNumbers = numbers.filter(n => typeof n === 'number');
+            if (validNumbers.length !== numbers.length) {
+                const error = 'Error: All array elements must be numbers!';
+                console.error(`%c${error}`, styles.error);
+                return error;
+            }
+            
+            const sum = numbers.reduce((acc, num) => acc + num, 0);
+            const result = sum / numbers.length;
+            const operation = `Average of [${numbers.join(', ')}]`;
+            
+            console.log(`%c${operation} = ${result}`, styles.success);
+            addToHistory(operation, result);
+            return result;
+        }
+
+        // ==================== HELPER FUNCTIONS ====================
+        
+        function clearConsole() {
+            console.clear();
+            console.log('%c🧮 Console Calculator - Cleared!', styles.info);
+            console.log('%cType showHelp() to see available functions.', styles.warning);
+        }
+
+        function showHelp() {
+            console.log('%c🧮 CONSOLE CALCULATOR HELP', styles.info);
+            console.log('%c========================', styles.info);
+            console.log('');
+            console.log('%cBASIC OPERATIONS:', styles.success);
+            console.log('add(a, b)           - Addition');
+            console.log('subtract(a, b)      - Subtraction');
+            console.log('multiply(a, b)      - Multiplication');
+            console.log('divide(a, b)        - Division');
+            console.log('');
+            console.log('%cADVANCED FUNCTIONS:', styles.success);
+            console.log('power(base, exp)    - Exponentiation');
+            console.log('squareRoot(num)     - Square root');
+            console.log('percentage(part, whole) - Percentage');
+            console.log('average([numbers])  - Average of array');
+            console.log('');
+            console.log('%cHELPER FUNCTIONS:', styles.success);
+            console.log('clearConsole()      - Clear console');
+            console.log('showHelp()          - Show this help');
+            console.log('getHistory()        - Show calculation history');
+            console.log('scientificMode()    - Enable scientific mode');
+            console.log('');
+            console.log('%cEXAMPLES:', styles.warning);
+            console.log('add(5, 3)           → 8');
+            console.log('multiply(4, 7)      → 28');
+            console.log('power(2, 3)         → 8');
+            console.log('average([10,20,30]) → 20');
+        }
+
+        function getHistory() {
+            if (calculatorHistory.length === 0) {
+                console.log('%cNo calculation history yet. Start calculating!', styles.warning);
+                return;
+            }
+            
+            console.log('%c🧮 CALCULATION HISTORY', styles.info);
+            console.log('%c======================', styles.info);
+            console.log('');
+            
+            calculatorHistory.forEach((item, index) => {
+                console.log(`${index + 1}. [${item.timestamp}] ${item.operation} = ${item.result}`);
+            });
+            
+            console.log('');
+            console.log(`%cTotal calculations: ${calculatorHistory.length}`, styles.success);
+        }
+
+        function scientificMode() {
+            console.log('%c🔬 SCIENTIFIC MODE ENABLED', styles.info);
+            console.log('%c==========================', styles.info);
+            console.log('');
+            console.log('%cAdditional scientific functions:', styles.success);
+            console.log('sin(angle)          - Sine (angle in radians)');
+            console.log('cos(angle)          - Cosine (angle in radians)');
+            console.log('tan(angle)          - Tangent (angle in radians)');
+            console.log('log(num)            - Natural logarithm');
+            console.log('log10(num)          - Base-10 logarithm');
+            console.log('abs(num)            - Absolute value');
+            console.log('round(num)          - Round to nearest integer');
+            console.log('floor(num)          - Round down to integer');
+            console.log('ceil(num)           - Round up to integer');
+            console.log('');
+            console.log('%cConstants:', styles.success);
+            console.log('PI                  - π (3.14159...)');
+            console.log('E                   - e (2.71828...)');
+            
+            // Add scientific functions
+            window.sin = function(angle) {
+                if (typeof angle !== 'number') {
+                    console.error('%cError: Angle must be a number!', styles.error);
+                    return 'Error: Angle must be a number!';
+                }
+                const result = Math.sin(angle);
+                console.log(`%csin(${angle}) = ${result}`, styles.success);
+                return result;
+            };
+            
+            window.cos = function(angle) {
+                if (typeof angle !== 'number') {
+                    console.error('%cError: Angle must be a number!', styles.error);
+                    return 'Error: Angle must be a number!';
+                }
+                const result = Math.cos(angle);
+                console.log(`%ccos(${angle}) = ${result}`, styles.success);
+                return result;
+            };
+            
+            window.tan = function(angle) {
+                if (typeof angle !== 'number') {
+                    console.error('%cError: Angle must be a number!', styles.error);
+                    return 'Error: Angle must be a number!';
+                }
+                const result = Math.tan(angle);
+                console.log(`%ctan(${angle}) = ${result}`, styles.success);
+                return result;
+            };
+            
+            window.log = function(num) {
+                if (typeof num !== 'number') {
+                    console.error('%cError: Number must be a number!', styles.error);
+                    return 'Error: Number must be a number!';
+                }
+                if (num <= 0) {
+                    console.error('%cError: Number must be positive for logarithm!', styles.error);
+                    return 'Error: Number must be positive for logarithm!';
+                }
+                const result = Math.log(num);
+                console.log(`%clog(${num}) = ${result}`, styles.success);
+                return result;
+            };
+            
+            window.log10 = function(num) {
+                if (typeof num !== 'number') {
+                    console.error('%cError: Number must be a number!', styles.error);
+                    return 'Error: Number must be a number!';
+                }
+                if (num <= 0) {
+                    console.error('%cError: Number must be positive for logarithm!', styles.error);
+                    return 'Error: Number must be positive for logarithm!';
+                }
+                const result = Math.log10(num);
+                console.log(`%clog10(${num}) = ${result}`, styles.success);
+                return result;
+            };
+            
+            window.abs = function(num) {
+                if (typeof num !== 'number') {
+                    console.error('%cError: Number must be a number!', styles.error);
+                    return 'Error: Number must be a number!';
+                }
+                const result = Math.abs(num);
+                console.log(`%cabs(${num}) = ${result}`, styles.success);
+                return result;
+            };
+            
+            window.round = function(num) {
+                if (typeof num !== 'number') {
+                    console.error('%cError: Number must be a number!', styles.error);
+                    return 'Error: Number must be a number!';
+                }
+                const result = Math.round(num);
+                console.log(`%cround(${num}) = ${result}`, styles.success);
+                return result;
+            };
+            
+            window.floor = function(num) {
+                if (typeof num !== 'number') {
+                    console.error('%cError: Number must be a number!', styles.error);
+                    return 'Error: Number must be a number!';
+                }
+                const result = Math.floor(num);
+                console.log(`%cfloor(${num}) = ${result}`, styles.success);
+                return result;
+            };
+            
+            window.ceil = function(num) {
+                if (typeof num !== 'number') {
+                    console.error('%cError: Number must be a number!', styles.error);
+                    return 'Error: Number must be a number!';
+                }
+                const result = Math.ceil(num);
+                console.log(`%cceil(${num}) = ${result}`, styles.success);
+                return result;
+            };
+            
+            // Add constants
+            window.PI = Math.PI;
+            window.E = Math.E;
+            
+            console.log('%cConstants added: PI, E', styles.warning);
+            console.log('%cScientific mode is now ready!', styles.success);
+        }
+
+        // ==================== INITIALIZATION ====================
+        
+        // Welcome message
+        console.log('%c🧮 CONSOLE CALCULATOR', styles.info);
+        console.log('%c==================', styles.info);
+        console.log('%cWelcome to the Console Calculator Challenge!', styles.success);
+        console.log('%cType showHelp() to see all available functions.', styles.warning);
+        console.log('%cStart calculating: add(5, 3), multiply(4, 7), etc.', styles.warning);
+        console.log('');
+        
+        // Make functions globally available
+        window.add = add;
+        window.subtract = subtract;
+        window.multiply = multiply;
+        window.divide = divide;
+        window.power = power;
+        window.squareRoot = squareRoot;
+        window.percentage = percentage;
+        window.average = average;
+        window.clearConsole = clearConsole;
+        window.showHelp = showHelp;
+        window.getHistory = getHistory;
+        window.scientificMode = scientificMode;
+        
+        // Auto-show help on load
+        setTimeout(() => {
+            showHelp();
+        }, 1000);
+    </script>
+</body>
+</html>

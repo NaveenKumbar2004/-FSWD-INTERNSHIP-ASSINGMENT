@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Manager - Data Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-section, .display-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .section-title {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .marks-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .mark-input {
+            text-align: center;
+        }
+
+        .mark-input label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #d32f2f;
+        }
+
+        .btn-success {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #45a049;
+        }
+
+        .student-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .student-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .student-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .student-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .student-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .student-id {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .student-marks {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .mark-item {
+            text-align: center;
+            padding: 8px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .mark-subject {
+            font-size: 0.8em;
+            color: #666;
+            margin-bottom: 3px;
+        }
+
+        .mark-value {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .student-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .student-actions button {
+            padding: 8px 16px;
+            font-size: 0.9em;
+        }
+
+        .statistics {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            animation: slideIn 0.3s ease;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .marks-container {
+                grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            }
+
+            .student-marks {
+                grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🎓 Student Manager</h1>
+            <p>Manage student records, calculate averages, and track performance</p>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Form Section -->
+            <div class="form-section">
+                <h2 class="section-title">Add Student</h2>
+                <div id="messageContainer"></div>
+                
+                <form id="studentForm">
+                    <div class="form-group">
+                        <label class="form-label">Student Name</label>
+                        <input type="text" id="studentName" class="form-input" placeholder="Enter student name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Roll Number</label>
+                        <input type="text" id="rollNumber" class="form-input" placeholder="Enter roll number" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Marks (out of 100)</label>
+                        <div class="marks-container">
+                            <div class="mark-input">
+                                <label>Math</label>
+                                <input type="number" id="mathMark" class="form-input" min="0" max="100" placeholder="0-100" required>
+                            </div>
+                            <div class="mark-input">
+                                <label>Science</label>
+                                <input type="number" id="scienceMark" class="form-input" min="0" max="100" placeholder="0-100" required>
+                            </div>
+                            <div class="mark-input">
+                                <label>English</label>
+                                <input type="number" id="englishMark" class="form-input" min="0" max="100" placeholder="0-100" required>
+                            </div>
+                            <div class="mark-input">
+                                <label>History</label>
+                                <input type="number" id="historyMark" class="form-input" min="0" max="100" placeholder="0-100" required>
+                            </div>
+                            <div class="mark-input">
+                                <label>Computer</label>
+                                <input type="number" id="computerMark" class="form-input" min="0" max="100" placeholder="0-100" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Add Student</button>
+                </form>
+            </div>
+
+            <!-- Display Section -->
+            <div class="display-section">
+                <h2 class="section-title">Student Records</h2>
+                
+                <div class="student-list" id="studentList">
+                    <!-- Students will be displayed here -->
+                </div>
+
+                <!-- Statistics -->
+                <div class="statistics">
+                    <h3 style="margin-bottom: 15px; color: #667eea;">📊 Class Statistics</h3>
+                    <div class="stats-grid" id="statsGrid">
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalStudents">0</div>
+                            <div class="stat-label">Total Students</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="classAverage">0</div>
+                            <div class="stat-label">Class Average</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="highestScore">0</div>
+                            <div class="stat-label">Highest Score</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="lowestScore">0</div>
+                            <div class="stat-label">Lowest Score</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Student Manager Application
+        class StudentManager {
+            constructor() {
+                this.students = [];
+                this.nextId = 1;
+                this.init();
+            }
+
+            init() {
+                this.bindEvents();
+                this.loadSampleData();
+                this.updateDisplay();
+                this.updateStatistics();
+                console.log('🎓 Student Manager Initialized');
+                console.log('💡 Try adding students and watch the statistics update!');
+            }
+
+            bindEvents() {
+                const form = document.getElementById('studentForm');
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.addStudent();
+                });
+
+                // Add real-time validation for marks
+                const markInputs = document.querySelectorAll('.mark-input input');
+                markInputs.forEach(input => {
+                    input.addEventListener('input', (e) => {
+                        this.validateMark(e.target);
+                    });
+                });
+            }
+
+            validateMark(input) {
+                const value = parseInt(input.value);
+                if (value < 0 || value > 100) {
+                    input.style.borderColor = '#f44336';
+                } else {
+                    input.style.borderColor = '#4caf50';
+                }
+            }
+
+            addStudent() {
+                const name = document.getElementById('studentName').value.trim();
+                const rollNumber = document.getElementById('rollNumber').value.trim();
+                
+                const marks = {
+                    math: parseInt(document.getElementById('mathMark').value),
+                    science: parseInt(document.getElementById('scienceMark').value),
+                    english: parseInt(document.getElementById('englishMark').value),
+                    history: parseInt(document.getElementById('historyMark').value),
+                    computer: parseInt(document.getElementById('computerMark').value)
+                };
+
+                // Validate marks
+                for (let subject in marks) {
+                    if (marks[subject] < 0 || marks[subject] > 100) {
+                        this.showMessage('Please enter valid marks (0-100) for all subjects', 'error');
+                        return;
+                    }
+                }
+
+                // Check for duplicate roll number
+                if (this.students.some(student => student.rollNumber === rollNumber)) {
+                    this.showMessage('Roll number already exists!', 'error');
+                    return;
+                }
+
+                // Create student object
+                const student = {
+                    id: this.nextId++,
+                    name: name,
+                    rollNumber: rollNumber,
+                    marks: marks,
+                    average: this.calculateAverage(marks),
+                    grade: this.calculateGrade(marks.average),
+                    addedDate: new Date().toLocaleString()
+                };
+
+                // Add to array
+                this.students.push(student);
+
+                // Update display
+                this.updateDisplay();
+                this.updateStatistics();
+
+                // Show success message
+                this.showMessage(`Student "${name}" added successfully! Average: ${student.average.toFixed(1)}%`, 'success');
+
+                // Reset form
+                this.resetForm();
+
+                console.log('✅ Student added:', student);
+            }
+
+            calculateAverage(marks) {
+                const total = Object.values(marks).reduce((sum, mark) => sum + mark, 0);
+                return total / Object.keys(marks).length;
+            }
+
+            calculateGrade(average) {
+                if (average >= 90) return 'A+';
+                if (average >= 80) return 'A';
+                if (average >= 70) return 'B';
+                if (average >= 60) return 'C';
+                if (average >= 50) return 'D';
+                return 'F';
+            }
+
+            deleteStudent(id) {
+                const student = this.students.find(s => s.id === id);
+                if (student) {
+                    this.students = this.students.filter(s => s.id !== id);
+                    this.updateDisplay();
+                    this.updateStatistics();
+                    this.showMessage(`Student "${student.name}" deleted successfully`, 'info');
+                    console.log('🗑️ Student deleted:', student);
+                }
+            }
+
+            editStudent(id) {
+                const student = this.students.find(s => s.id === id);
+                if (student) {
+                    // Populate form with student data
+                    document.getElementById('studentName').value = student.name;
+                    document.getElementById('rollNumber').value = student.rollNumber;
+                    document.getElementById('mathMark').value = student.marks.math;
+                    document.getElementById('scienceMark').value = student.marks.science;
+                    document.getElementById('englishMark').value = student.marks.english;
+                    document.getElementById('historyMark').value = student.marks.history;
+                    document.getElementById('computerMark').value = student.marks.computer;
+
+                    // Delete the old record
+                    this.deleteStudent(id);
+
+                    // Scroll to form
+                    document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth' });
+                    
+                    this.showMessage(`Editing student "${student.name}". Update the form and submit to save changes.`, 'info');
+                }
+            }
+
+            updateDisplay() {
+                const studentList = document.getElementById('studentList');
+                
+                if (this.students.length === 0) {
+                    studentList.innerHTML = `
+                        <div style="text-align: center; padding: 40px; color: #666;">
+                            <div style="font-size: 3em; margin-bottom: 10px;">📚</div>
+                            <p>No students added yet. Add your first student using the form!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                studentList.innerHTML = this.students.map(student => `
+                    <div class="student-card">
+                        <div class="student-header">
+                            <div>
+                                <div class="student-name">${student.name}</div>
+                                <div class="student-id">Roll No: ${student.rollNumber}</div>
+                            </div>
+                        </div>
+                        <div class="student-marks">
+                            <div class="mark-item">
+                                <div class="mark-subject">Math</div>
+                                <div class="mark-value">${student.marks.math}%</div>
+                            </div>
+                            <div class="mark-item">
+                                <div class="mark-subject">Science</div>
+                                <div class="mark-value">${student.marks.science}%</div>
+                            </div>
+                            <div class="mark-item">
+                                <div class="mark-subject">English</div>
+                                <div class="mark-value">${student.marks.english}%</div>
+                            </div>
+                            <div class="mark-item">
+                                <div class="mark-subject">History</div>
+                                <div class="mark-value">${student.marks.history}%</div>
+                            </div>
+                            <div class="mark-item">
+                                <div class="mark-subject">Computer</div>
+                                <div class="mark-value">${student.marks.computer}%</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                            <div>
+                                <strong>Average: ${student.average.toFixed(1)}%</strong> | 
+                                <span style="color: ${this.getGradeColor(student.grade)}; font-weight: bold;">Grade: ${student.grade}</span>
+                            </div>
+                            <div class="student-actions">
+                                <button class="btn btn-secondary" onclick="studentManager.editStudent(${student.id})">Edit</button>
+                                <button class="btn btn-secondary" onclick="studentManager.deleteStudent(${student.id})">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            getGradeColor(grade) {
+                const colors = {
+                    'A+': '#4caf50',
+                    'A': '#8bc34a',
+                    'B': '#ffc107',
+                    'C': '#ff9800',
+                    'D': '#ff5722',
+                    'F': '#f44336'
+                };
+                return colors[grade] || '#666';
+            }
+
+            updateStatistics() {
+                const totalStudents = this.students.length;
+                const statsGrid = document.getElementById('statsGrid');
+
+                if (totalStudents === 0) {
+                    document.getElementById('totalStudents').textContent = '0';
+                    document.getElementById('classAverage').textContent = '0';
+                    document.getElementById('highestScore').textContent = '0';
+                    document.getElementById('lowestScore').textContent = '0';
+                    return;
+                }
+
+                // Calculate class average
+                const totalAverage = this.students.reduce((sum, student) => sum + student.average, 0);
+                const classAverage = totalAverage / totalStudents;
+
+                // Find highest and lowest scores
+                const averages = this.students.map(s => s.average);
+                const highestScore = Math.max(...averages);
+                const lowestScore = Math.min(...averages);
+
+                // Update display
+                document.getElementById('totalStudents').textContent = totalStudents;
+                document.getElementById('classAverage').textContent = classAverage.toFixed(1);
+                document.getElementById('highestScore').textContent = highestScore.toFixed(1);
+                document.getElementById('lowestScore').textContent = lowestScore.toFixed(1);
+
+                // Log statistics to console
+                console.log('📊 Statistics Updated:', {
+                    totalStudents,
+                    classAverage: classAverage.toFixed(1),
+                    highestScore: highestScore.toFixed(1),
+                    lowestScore: lowestScore.toFixed(1)
+                });
+            }
+
+            resetForm() {
+                document.getElementById('studentForm').reset();
+                
+                // Reset border colors
+                const markInputs = document.querySelectorAll('.mark-input input');
+                markInputs.forEach(input => {
+                    input.style.borderColor = '#e0e0e0';
+                });
+            }
+
+            showMessage(message, type) {
+                const messageContainer = document.getElementById('messageContainer');
+                messageContainer.innerHTML = `
+                    <div class="message ${type}">
+                        ${message}
+                    </div>
+                `;
+
+                // Auto-hide message after 3 seconds
+                setTimeout(() => {
+                    messageContainer.innerHTML = '';
+                }, 3000);
+            }
+
+            loadSampleData() {
+                // Add some sample students for demonstration
+                const sampleStudents = [
+                    {
+                        name: 'Alice Johnson',
+                        rollNumber: 'R001',
+                        marks: { math: 85, science: 92, english: 88, history: 76, computer: 95 }
+                    },
+                    {
+                        name: 'Bob Smith',
+                        rollNumber: 'R002',
+                        marks: { math: 78, science: 85, english: 92, history: 88, computer: 80 }
+                    },
+                    {
+                        name: 'Charlie Brown',
+                        rollNumber: 'R003',
+                        marks: { math: 92, science: 88, english: 85, history: 90, computer: 87 }
+                    }
+                ];
+
+                sampleStudents.forEach(studentData => {
+                    const student = {
+                        id: this.nextId++,
+                        ...studentData,
+                        average: this.calculateAverage(studentData.marks),
+                        grade: this.calculateGrade(this.calculateAverage(studentData.marks)),
+                        addedDate: new Date().toLocaleString()
+                    };
+                    this.students.push(student);
+                });
+
+                console.log('📚 Sample data loaded:', this.students.length, 'students');
+            }
+
+            // Advanced methods for data manipulation
+            getTopPerformers(count = 3) {
+                return [...this.students]
+                    .sort((a, b) => b.average - a.average)
+                    .slice(0, count);
+            }
+
+            getStudentsByGrade(grade) {
+                return this.students.filter(student => student.grade === grade);
+            }
+
+            getSubjectAverage(subject) {
+                if (this.students.length === 0) return 0;
+                const total = this.students.reduce((sum, student) => sum + student.marks[subject], 0);
+                return total / this.students.length;
+            }
+
+            exportData() {
+                const data = {
+                    students: this.students,
+                    statistics: {
+                        total: this.students.length,
+                        classAverage: this.students.reduce((sum, s) => sum + s.average, 0) / this.students.length,
+                        generatedAt: new Date().toISOString()
+                    }
+                };
+                
+                console.log('📤 Export Data:', data);
+                return data;
+            }
+        }
+
+        // Initialize the application
+        const studentManager = new StudentManager();
+
+        // Make studentManager globally available for button onclick handlers
+        window.studentManager = studentManager;
+
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Ctrl/Cmd + N: New student (focus on name field)
+            if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+                e.preventDefault();
+                document.getElementById('studentName').focus();
+            }
+            
+            // Ctrl/Cmd + E: Export data
+            if ((e.ctrlKey || e.metaKey) && e.key === 'e') {
+                e.preventDefault();
+                studentManager.exportData();
+            }
+        });
+
+        console.log('🎓 Student Manager Ready!');
+        console.log('⌨️ Keyboard Shortcuts:');
+        console.log('  Ctrl/Cmd + N: Focus on name field');
+        console.log('  Ctrl/Cmd + E: Export data to console');
+    </script>
+</body>
+</html>

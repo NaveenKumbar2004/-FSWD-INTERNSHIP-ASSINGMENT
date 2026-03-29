@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Listing - E-Commerce Store</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1><i class="fas fa-store"></i> TechStore</h1>
+            <div class="header-actions">
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search products...">
+                    <i class="fas fa-search"></i>
+                </div>
+                <button class="cart-btn">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span id="cartCount">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <aside class="filters">
+            <h2>Filters</h2>
+            
+            <div class="filter-section">
+                <h3>Categories</h3>
+                <div class="filter-options">
+                    <label><input type="checkbox" value="laptops" class="category-filter"> Laptops</label>
+                    <label><input type="checkbox" value="phones" class="category-filter"> Smartphones</label>
+                    <label><input type="checkbox" value="tablets" class="category-filter"> Tablets</label>
+                    <label><input type="checkbox" value="accessories" class="category-filter"> Accessories</label>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3>Price Range</h3>
+                <div class="price-range">
+                    <input type="range" id="priceRange" min="0" max="2000" value="2000">
+                    <div class="price-display">
+                        <span>$0</span>
+                        <span id="maxPrice">$2000</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3>Brand</h3>
+                <div class="filter-options">
+                    <label><input type="checkbox" value="Apple" class="brand-filter"> Apple</label>
+                    <label><input type="checkbox" value="Samsung" class="brand-filter"> Samsung</label>
+                    <label><input type="checkbox" value="Dell" class="brand-filter"> Dell</label>
+                    <label><input type="checkbox" value="HP" class="brand-filter"> HP</label>
+                    <label><input type="checkbox" value="Lenovo" class="brand-filter"> Lenovo</label>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3>Rating</h3>
+                <div class="rating-filter">
+                    <label><input type="radio" name="rating" value="4" class="rating-radio"> 4+ Stars</label>
+                    <label><input type="radio" name="rating" value="3" class="rating-radio"> 3+ Stars</label>
+                    <label><input type="radio" name="rating" value="2" class="rating-radio"> 2+ Stars</label>
+                    <label><input type="radio" name="rating" value="all" class="rating-radio" checked> All Ratings</label>
+                </div>
+            </div>
+
+            <button id="clearFilters" class="clear-btn">Clear All Filters</button>
+        </aside>
+
+        <section class="products">
+            <div class="products-header">
+                <h2>Products</h2>
+                <div class="sort-options">
+                    <label for="sortSelect">Sort by:</label>
+                    <select id="sortSelect">
+                        <option value="default">Featured</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="rating">Highest Rated</option>
+                        <option value="name">Name: A to Z</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="productsGrid" class="products-grid">
+                <!-- Products will be dynamically loaded here -->
+            </div>
+
+            <div id="noResults" class="no-results" style="display: none;">
+                <i class="fas fa-search"></i>
+                <h3>No products found</h3>
+                <p>Try adjusting your filters or search terms</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 TechStore. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
